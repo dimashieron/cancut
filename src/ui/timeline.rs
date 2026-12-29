@@ -348,6 +348,11 @@ impl App {
         if (rr.clicked() || rr.dragged() && !hp)
             && let Some(q) = rr.interact_pointer_pos()
         {
+            if rr.clicked() {
+                self.selection.clear();
+                self.range_selection = None;
+                self.range_anchor = None;
+            }
             let t = t_of(q.x);
             let t = if rr.dragged() { t } else { self.snap(t, &[]).0 };
             self.seek(t / self.p.frame_ticks() * self.p.frame_ticks());
@@ -645,6 +650,21 @@ impl App {
                     lp.rect(marquee.intersect(lane), 0, c.accent.gamma_multiply(0.22), Stroke::new(1.5, c.accent), StrokeKind::Inside);
                 }
             } else if marquee_released {
+                // Klik biasa di mana saja yang bukan klip langsung deselect.
+                // Klik klip ditangani clip() dan tetap memilih klip itu.
+                let hit_clip = lanes.iter().any(|(track_id, _, lr)| {
+                    p.track(*track_id).is_some_and(|track| {
+                        track.clips.iter().any(|cl| {
+                            let r = Rect::from_min_max(pos2(x_of(cl.start), lr.top() + 1.0), pos2(x_of(cl.end()).max(x_of(cl.start) + 2.0), lr.bottom() - 1.0));
+                            r.contains(current)
+                        })
+                    })
+                });
+                if !hit_clip {
+                    self.selection.clear();
+                    self.range_selection = None;
+                    self.range_anchor = None;
+                }
                 self.marquee_drag = None;
             }
         }

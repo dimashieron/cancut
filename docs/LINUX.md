@@ -5,7 +5,7 @@ Port Linux CanCut v0.5.2 untuk Debian/Ubuntu/Zorin x86_64. Ini kontribusi komuni
 ## Pasang paket .deb
 
 ```bash
-sudo apt install ./cancut_0.5.2-6_amd64.deb
+sudo apt install ./cancut_0.5.2-7_amd64.deb
 ```
 
 Lalu buka **CanCut** dari menu aplikasi, atau jalankan `cancut` di terminal.
