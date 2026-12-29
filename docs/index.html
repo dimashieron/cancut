@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CanCut — editor video gratis untuk Windows, Android, Linux</title>
-<meta name="description" content="CanCut editor video gratis dan open source. Ekspor tanpa watermark, tidak wajib login. Windows, Android, dan Linux.">
+<title>CanCut — editor video gratis untuk Windows, Android, Linux, macOS menyusul</title>
+<meta name="description" content="CanCut editor video gratis dan open source. Ekspor tanpa watermark, tidak wajib login. Windows, Android, dan Linux. macOS sedang digarap komunitas.">
 <link rel="icon" href="https://raw.githubusercontent.com/thumanggors/cancut/main/assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229-topbar-glass">
+<link rel="stylesheet" href="style.css?v=20261229-macos">
 <script>
 document.documentElement.classList.add("js");
 if("scrollRestoration" in history)history.scrollRestoration="manual";
@@ -30,7 +30,7 @@ if(performance.getEntriesByType("navigation")[0]?.type==="reload"){
 </nav>
 
 <header class="hero">
-  <p class="pill-top">Editor video gratis buat Windows, Android, dan Linux</p>
+  <p class="pill-top">Editor video gratis buat Windows, Android, Linux, macOS menyusul</p>
   <h1><span>Bukan aplikasi kikir</span><br><em>yang lu pake biasanya</em></h1>
   <p class="lede">CanCut itu editor video gratis, bahasanya Indonesia, ekspornya tanpa watermark. Potong video, kasih efek, bikin subtitle otomatis, selesai. Tidak perlu login dulu buat mulai.</p>
   <p class="joke">Author emg mau naik haji, tapi maybe ga gini caranya</p>
@@ -38,10 +38,10 @@ if(performance.getEntriesByType("navigation")[0]?.type==="reload"){
     <a class="button primary" href="#unduh">Unduh gratis</a>
     <a class="button" href="#source">Lihat source code</a>
   </nav>
-  <p class="mono">v0.5.2. Windows dan Android resmi, Linux dari fork komunitas.</p>
+  <p class="mono">v0.5.2. Windows dan Android resmi, Linux dari fork komunitas, macOS sedang digarap.</p>
   <div class="hero-frame"><img class="shot" src="gambar/beranda-windows.png" width="1440" height="540" alt="Beranda CanCut"></div>
   <div class="stats">
-    <div><strong>3</strong><span>Windows, Android, Linux</span></div>
+    <div><strong>4</strong><span>Windows, Android, Linux, macOS</span></div>
     <div><strong>0</strong><span>watermark di hasil ekspor</span></div>
     <div><strong>120</strong><span>efek, 118 filter, 106 transisi</span></div>
     <div><strong>Rust</strong><span>native, bukan web dibungkus</span></div>
@@ -134,7 +134,7 @@ if(performance.getEntriesByType("navigation")[0]?.type==="reload"){
 <section id="unduh">
   <p class="eyebrow">Unduh</p>
   <h2>Pilih perangkat kamu.</h2>
-  <p class="muted">Tombolnya langsung ke file di GitHub Releases. Tidak ada halaman muter-muter.</p>
+  <p class="muted">Windows, Android, dan Linux langsung ke file di GitHub Releases. macOS masih digarap komunitas, belum ada file unduhan.</p>
   <div class="grid downloads">
     <article>
       <h3>Windows</h3>
@@ -168,6 +168,15 @@ if(performance.getEntriesByType("navigation")[0]?.type==="reload"){
         <p class="small">SHA-256:</p>
         <div class="copy-box"><code>c27bda86a1d72ec385bec5f811ed5e7c2f3ff8dd04461e3b3e4524e0f15f2706</code><button type="button" class="copy-btn" data-copy="c27bda86a1d72ec385bec5f811ed5e7c2f3ff8dd04461e3b3e4524e0f15f2706" aria-label="Salin SHA-256 paket Linux">Salin</button></div>
       </div>
+    </article>
+    <article>
+      <h3>macOS</h3>
+      <p class="version">Sedang digarap komunitas · belum ada rilis</p>
+      <p>Fork komunitasnya sudah ada, tapi belum ada commit port Mac atau file unduhan. Jadi CanCut belum bisa dipasang di macOS sekarang.</p>
+      <div class="dl-btns">
+      <a class="button big" href="https://github.com/K4ZED/cancut">Lihat fork</a>
+      </div>
+      <p class="small">Fork komunitas oleh K4ZED. Pantau repo itu buat kabar port macOS-nya.</p>
     </article>
   </div>
   <ol class="steps">

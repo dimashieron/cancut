@@ -68,11 +68,10 @@ main>.split{padding-block:72px}
 .two .button{margin-top:auto;max-width:100%;overflow-wrap:anywhere}
 .two p{margin-bottom:24px}
 
-.downloads{grid-template-columns:repeat(2,minmax(0,1fr))}
-.downloads article{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:14px;align-content:start;padding:26px}
-.downloads article:nth-child(3){grid-column:1/-1;grid-row:auto;display:flex;flex-direction:column;gap:14px}
-.downloads article:nth-child(3) .dl-btns{max-width:520px}
-.downloads article:nth-child(3) .install-copy{max-width:760px}
+.downloads{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.downloads article{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:14px;align-content:start;padding:26px;min-width:0}
+.downloads .dl-btns{width:100%}
+.downloads .install-copy{min-width:0}
 .downloads article p{margin:0}
 .downloads .version{font:500 12.5px/1.6 var(--mono);color:var(--fg)}
 .dl-btns{display:flex;flex-direction:column;gap:10px;align-self:start}
