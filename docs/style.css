@@ -1,6 +1,6 @@
 :root{--fg:#08080a;--fg2:#4a4754;--line:rgba(8,8,10,.1);--line2:rgba(8,8,10,.18);--card:rgba(255,255,255,.66);--grad:linear-gradient(95deg,#007f91,#6541e8 55%,#c92478);--sans:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--pad:max(24px,(100% - 1200px)/2);--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:80px;overflow-x:clip;background:#eef4ff;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:72px;overflow-x:clip;background:#eef4ff;-webkit-text-size-adjust:100%}
 body{margin:0;overflow-x:clip;color:var(--fg);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;background:radial-gradient(900px 600px at 8% 0,#b9f4f8,transparent 70%),radial-gradient(900px 650px at 92% 4%,#d9ccff,transparent 70%),linear-gradient(180deg,#eefcff,#f2edff 35%,#ffeaf4 68%,#eef8ff)}
 h1,h2,h3,p,ul,ol{margin:0}
 img{display:block;max-width:100%;height:auto}
@@ -42,6 +42,10 @@ h1 em{display:block;font-style:normal;font-weight:300;padding-bottom:.08em;backg
 .stats span{font-size:14px;color:var(--fg2)}
 
 main>section{padding:110px var(--pad)}
+/* Anchor menu: padding atas section 110px, jadi margin negatif menaikkan
+   eyebrow/judul ke ±120px dari atas layar, tepat di bawah topbar 68px
+   + progress bar 3px, tanpa membuka section sebelumnya. */
+main>section[id]{scroll-margin-top:-62px}
 h2{font-size:clamp(32px,4vw,52px);line-height:1.04;letter-spacing:-.022em;font-weight:750;text-wrap:balance}
 h3{font-size:24px;line-height:1.2;letter-spacing:-.02em}
 .eyebrow{margin-bottom:18px;font-size:14px;font-weight:600;color:#6541e8}
