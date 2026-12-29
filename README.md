@@ -10,7 +10,7 @@
 [![Build](https://img.shields.io/github/actions/workflow/status/thumanggors/cancut/rilis.yml?branch=main&label=build)](https://github.com/thumanggors/cancut/actions/workflows/rilis.yml)
 [![Lisensi MIT](https://img.shields.io/github/license/thumanggors/cancut?label=lisensi)](LICENSE)
 
-[**Website download**](https://dimashieron.github.io/cancut/) · [**Unduh Linux .deb 0.5.2-8**](https://github.com/dimashieron/cancut/releases/download/v0.5.2-8/cancut_0.5.2-8_amd64.deb) · [Unduh Windows dan Android](https://github.com/thumanggors/cancut/releases/latest) · [Panduan Linux](docs/LINUX.md) · [English](README.en.md)
+[**Website download**](https://dimashieron.github.io/cancut/) · [**Unduh Linux .deb 0.5.2-9**](https://github.com/dimashieron/cancut/releases/download/v0.5.2-9/cancut_0.5.2-9_amd64.deb) · [Unduh Windows dan Android](https://github.com/thumanggors/cancut/releases/latest) · [Panduan Linux](docs/LINUX.md) · [English](README.en.md)
 
 <img src="docs/gambar/demo-filter.gif" width="860" alt="Mengganti filter di CanCut saat video sedang diputar">
 
@@ -20,7 +20,7 @@ Ya, namanya memang cancut. Logonya juga.
 
 ## Fork Linux
 
-Port komunitas buat Debian, Ubuntu, dan Zorin. Download paling enak lewat [website](https://dimashieron.github.io/cancut/), atau langsung [CanCut Linux 0.5.2-8 (.deb)](https://github.com/dimashieron/cancut/releases/download/v0.5.2-8/cancut_0.5.2-8_amd64.deb). Pasang dengan `sudo apt install ./cancut_0.5.2-8_amd64.deb`, lalu buka CanCut dari menu aplikasi. Update tinggal pasang `.deb` terbaru menimpa versi lama.
+Port komunitas buat Debian, Ubuntu, dan Zorin. Download paling enak lewat [website](https://dimashieron.github.io/cancut/), atau langsung [CanCut Linux 0.5.2-9 (.deb)](https://github.com/dimashieron/cancut/releases/download/v0.5.2-9/cancut_0.5.2-9_amd64.deb). Pasang dengan `sudo apt install ./cancut_0.5.2-9_amd64.deb`, lalu buka CanCut dari menu aplikasi. Update tinggal pasang `.deb` terbaru menimpa versi lama.
 
 Fitur yang ditambah di fork Linux:
 
@@ -29,9 +29,11 @@ Fitur yang ditambah di fork Linux:
 - Satu bar atas: menu, proyek, tema, pengaturan, Ekspor, dan tombol jendela jadi satu.
 - Tema gelap/terang/ikuti sistem plus 8 warna aksen.
 - Blok sequence langsung seret cursor di timeline, kotak hilang setelah mouse dilepas, klik area kosong langsung deselect.
-- Warna klip audio dan grup **Ctrl+G** bisa dipilih biar gampang dibedain, grup ditandai label **GRUP**.
+- Warna tiap klip video, audio, dan grup bisa diganti lewat **klik kanan → Ganti warna**, jadi tiap potongan gampang dibedain.
 
 ![Editor CanCut Linux dengan timeline](docs/gambar/linux-editor.svg)
+
+![Warna per klip di timeline CanCut Linux](docs/gambar/linux-warna-per-klip.svg)
 
 | Pengaturan shortcut | Tema aksen pink |
 |---|---|

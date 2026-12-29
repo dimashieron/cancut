@@ -42,6 +42,6 @@ FFmpeg yang dipakai adalah FFmpeg sistem (`/usr/bin/ffmpeg` dan `/usr/bin/ffprob
 
 CanCut © 2026 Vexana Digital, lisensi MIT. Lihat `LICENSE` dan `LISENSI.md`. FFmpeg adalah program terpisah dari paket sistem; lisensinya mengikuti paket FFmpeg distribusi.
 
-## Warna klip audio dan grup
+## Warna per klip
 
-Di Pengaturan ada pilihan lingkaran **Warna klip audio** dan **Warna klip grup (Ctrl+G)**. Pilihan tersimpan di `settings.json`. Klip audio memakai warna audio; klip grup memakai warna grup dengan garis atas, bingkai, dan lencana **GRUP**.
+Klik kanan klip video, audio, atau grup di timeline, lalu pilih **Ganti warna**. Warna tersimpan per klip di proyek, jadi tiap potongan bisa dibedain. Tidak ada pilihan warna audio/grup di Pengaturan.
