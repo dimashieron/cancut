@@ -767,13 +767,18 @@ impl App {
         let media = cl.media_id().and_then(|m| p.media(m));
         let name = clip_name(p, cl);
         let group = matches!(cl.content, Content::Group(_));
-        let group_color = super::theme::accent_color(ui.ctx(), &self.settings.group_color);
-        let base = match t.kind {
-            _ if group => super::theme::clip_color(ui.ctx(), &self.settings.group_color),
-            _ if cl.content == Content::Adjust => c.fx,
-            TrackKind::Video => c.video,
-            TrackKind::Audio => super::theme::clip_color(ui.ctx(), &self.settings.audio_color),
-            TrackKind::Text => c.title,
+        let custom = cl.timeline_color.as_deref();
+        let group_color = super::theme::accent_color(ui.ctx(), custom.unwrap_or("ungu"));
+        let base = if let Some(id) = custom {
+            super::theme::clip_color(ui.ctx(), id)
+        } else {
+            match t.kind {
+                _ if group => super::theme::clip_color(ui.ctx(), "ungu"),
+                _ if cl.content == Content::Adjust => c.fx,
+                TrackKind::Video => c.video,
+                TrackKind::Audio => super::theme::clip_color(ui.ctx(), "hijau"),
+                TrackKind::Text => c.title,
+            }
         };
         let selected = self.selection.contains(&cl.id);
         let id = ui.scope_id().with(("klip", cl.id));
@@ -940,12 +945,34 @@ impl App {
                 act(ui, "Cari ketukan musik", Command::AddBeats { clip: cl.id });
                 act(ui, "Buang bagian hening", Command::RemoveSilence { clip: cl.id, threshold_db: -38.0, min_silence: 0.6, padding: 0.12 });
             }
+            let mut picked_color: Option<Command> = None;
+            ui.menu_button("Ganti warna", |ui| {
+                for (id, label, ..) in super::theme::ACCENTS {
+                    let selected = cl.timeline_color.as_deref() == Some(*id);
+                    ui.horizontal(|ui| {
+                        let (rect, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
+                        ui.painter().circle_filled(rect.center(), 7.0, super::theme::accent_color(ui.ctx(), id));
+                        if ui.selectable_label(selected, *label).clicked() {
+                            picked_color = Some(Command::SetClip { clip: cl.id, set: crate::commands::ClipPatch { timeline_color: Some(Some((*id).into())), ..Default::default() } });
+                            ui.close();
+                        }
+                    });
+                }
+                ui.separator();
+                if ui.button("Warna bawaan").clicked() {
+                    picked_color = Some(Command::SetClip { clip: cl.id, set: crate::commands::ClipPatch { timeline_color: Some(None), ..Default::default() } });
+                    ui.close();
+                }
+            });
             ui.separator();
             act(ui, "Hapus", Command::DeleteClips { clips: vec![cl.id], ripple: false });
             act(ui, "Hapus dan rapatkan", Command::DeleteClips { clips: vec![cl.id], ripple: true });
             if self.selection.len() > 1 || matches!(cl.content, Content::Group(_)) {
                 ui.separator();
                 self.join_menu(ui);
+            }
+            if let Some(cmd) = picked_color {
+                cmds.push(cmd);
             }
         });
         // Pegangan trim di kedua tepi

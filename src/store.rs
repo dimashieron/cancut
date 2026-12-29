@@ -60,10 +60,6 @@ pub struct Settings {
     pub theme: String,
     /// Warna aksen pilihan pengguna, misalnya "cyan", "ungu", atau "pink".
     pub accent: String,
-    /// Warna klip audio di timeline.
-    pub audio_color: String,
-    /// Warna klip grup (Ctrl+G) di timeline.
-    pub group_color: String,
     pub provider: String,
     pub models: BTreeMap<String, String>,
     pub local_url: String,
@@ -92,8 +88,6 @@ impl Default for Settings {
         Settings {
             theme: if crate::sistem::PONSEL { "light" } else { "dark" }.into(),
             accent: "cyan".into(),
-            audio_color: "hijau".into(),
-            group_color: "ungu".into(),
             provider: if crate::sistem::PONSEL { "openrouter" } else { "claude_cli" }.into(),
             models: BTreeMap::new(),
             local_url: "http://localhost:11434/v1".into(),

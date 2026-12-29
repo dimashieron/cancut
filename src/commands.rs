@@ -137,6 +137,8 @@ pub struct ClipPatch {
     pub relight: Option<Option<Relight>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub motion_blur: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "some")]
+    pub timeline_color: Option<Option<String>>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -723,6 +725,9 @@ fn patch(p: &mut Project, id: u64, s: &ClipPatch) -> Result<()> {
     }
     macro_rules! set { ($($f:ident),*) => { $( if let Some(v) = &s.$f { c.$f = v.clone(); } )* } }
     set!(muted, keep_pitch, denoise_audio, lut, chroma, mask, remove_bg, follow, blend);
+    if let Some(v) = &s.timeline_color {
+        c.timeline_color = v.clone().filter(|id| ["cyan","biru","ungu","pink","merah","oranye","kuning","hijau"].contains(&id.as_str()));
+    }
     if let Some(v) = &s.fx {
         c.fx = v.iter().filter(|f| f.amount.is_finite() && f.speed.is_finite()).map(|f| Fx { amount: f.amount.clamp(0.0, 1.0), speed: f.speed.clamp(0.0, 4.0), ..*f }).take(MAX_FX).collect();
     }
