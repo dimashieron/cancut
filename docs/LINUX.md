@@ -5,7 +5,7 @@ Port Linux CanCut v0.5.2 untuk Debian/Ubuntu/Zorin x86_64. Ini kontribusi komuni
 ## Pasang paket .deb
 
 ```bash
-sudo apt install ./cancut_0.5.2-7_amd64.deb
+sudo apt install ./cancut_0.5.2-8_amd64.deb
 ```
 
 Lalu buka **CanCut** dari menu aplikasi, atau jalankan `cancut` di terminal.
@@ -41,3 +41,7 @@ FFmpeg yang dipakai adalah FFmpeg sistem (`/usr/bin/ffmpeg` dan `/usr/bin/ffprob
 ## Kredit dan lisensi
 
 CanCut © 2026 Vexana Digital, lisensi MIT. Lihat `LICENSE` dan `LISENSI.md`. FFmpeg adalah program terpisah dari paket sistem; lisensinya mengikuti paket FFmpeg distribusi.
+
+## Warna klip audio dan grup
+
+Di Pengaturan ada pilihan lingkaran **Warna klip audio** dan **Warna klip grup (Ctrl+G)**. Pilihan tersimpan di `settings.json`. Klip audio memakai warna audio; klip grup memakai warna grup dengan garis atas, bingkai, dan lencana **GRUP**.

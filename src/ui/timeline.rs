@@ -766,10 +766,13 @@ impl App {
         let paint = ui.painter().with_clip_rect(vis.intersect(ui.clip_rect()));
         let media = cl.media_id().and_then(|m| p.media(m));
         let name = clip_name(p, cl);
+        let group = matches!(cl.content, Content::Group(_));
+        let group_color = super::theme::accent_color(ui.ctx(), &self.settings.group_color);
         let base = match t.kind {
+            _ if group => super::theme::clip_color(ui.ctx(), &self.settings.group_color),
             _ if cl.content == Content::Adjust => c.fx,
             TrackKind::Video => c.video,
-            TrackKind::Audio => c.audio,
+            TrackKind::Audio => super::theme::clip_color(ui.ctx(), &self.settings.audio_color),
             TrackKind::Text => c.title,
         };
         let selected = self.selection.contains(&cl.id);
@@ -778,6 +781,15 @@ impl App {
         resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, format!("Klip {name}")));
         let dim = t.hidden || (t.kind == TrackKind::Audio && t.muted);
         paint.rect_filled(r, 5, if dim { base.gamma_multiply(0.4) } else { base });
+        if group {
+            // Penanda grup: garis warna penuh di atas dan lencana GRUP.
+            paint.rect_filled(Rect::from_min_max(r.left_top(), pos2(r.right(), r.top() + 4.0)), 2, group_color);
+            let badge = Rect::from_min_size(pos2(r.right() - 48.0, r.top() + 6.0), vec2(42.0, 15.0));
+            if badge.left() > r.left() + 24.0 {
+                paint.rect_filled(badge, 4, group_color);
+                paint.text(badge.center(), Align2::CENTER_CENTER, "GRUP", FontId::new(9.5, egui::FontFamily::Name("bold".into())), Color32::BLACK);
+            }
+        }
 
         let strip = t.kind == TrackKind::Video;
         // Di HP gambarnya memenuhi klip, tanpa nama file.
@@ -874,7 +886,7 @@ impl App {
                 ui.painter().with_clip_rect(lane.intersect(ui.clip_rect())).text(b.center(), Align2::CENTER_CENTER, ic::ARROWS_LEFT_RIGHT, FontId::proportional(12.0), c.text);
             }
         }
-        paint.rect_stroke(r, 5, if selected { Stroke::new(2.0, c.chosen) } else { Stroke::new(1.0, Color32::from_black_alpha(70)) }, StrokeKind::Inside);
+        paint.rect_stroke(r, 5, if selected { Stroke::new(2.0, c.chosen) } else if group { Stroke::new(2.0, group_color) } else { Stroke::new(1.0, Color32::from_black_alpha(70)) }, StrokeKind::Inside);
 
         if self.blade_mode && !t.locked {
             ui.ctx().set_cursor_icon(CursorIcon::Crosshair);

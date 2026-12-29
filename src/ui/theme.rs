@@ -103,6 +103,12 @@ pub fn accent_color(ctx: &egui::Context, id: &str) -> Color32 {
     palette_for(ctx.theme(), id).accent
 }
 
+/// Warna isian klip dari pilihan yang sama dengan aksen, dibuat lebih redup
+/// supaya nama klip dan gelombang suara tetap terbaca.
+pub fn clip_color(ctx: &egui::Context, id: &str) -> Color32 {
+    accent_color(ctx, id).gamma_multiply(if ctx.theme() == Theme::Dark { 0.52 } else { 0.42 })
+}
+
 pub fn pal(ctx: &egui::Context) -> Palette {
     palette_for(ctx.theme(), &accent_id(ctx))
 }

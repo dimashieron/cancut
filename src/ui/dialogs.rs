@@ -473,6 +473,27 @@ impl App {
                     }
                 }
             });
+            for (title, field) in [("Warna klip audio", 0), ("Warna klip grup (Ctrl+G)", 1)] {
+                ui.label(title);
+                ui.horizontal_wrapped(|ui| {
+                    for (id, label, ..) in super::theme::ACCENTS {
+                        let current = if field == 0 { &self.settings.audio_color } else { &self.settings.group_color };
+                        let selected = current == id;
+                        let (rect, response) = ui.allocate_exact_size(egui::vec2(58.0, 48.0), egui::Sense::click());
+                        response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, *label));
+                        let center = rect.center_top() + egui::vec2(0.0, 16.0);
+                        ui.painter().circle_filled(center, 13.0, super::theme::accent_color(ctx, id));
+                        if selected || response.hovered() {
+                            ui.painter().circle_stroke(center, 16.0, egui::Stroke::new(if selected { 2.5 } else { 1.0 }, if selected { c.text } else { c.dim }));
+                        }
+                        ui.painter().text(rect.center_bottom() + egui::vec2(0.0, -7.0), egui::Align2::CENTER_CENTER, *label, egui::FontId::proportional(11.5), if selected { c.text } else { c.dim });
+                        if response.on_hover_text(format!("{title} {label}")).clicked() {
+                            if field == 0 { self.settings.audio_color = (*id).into(); } else { self.settings.group_color = (*id).into(); }
+                            self.save_settings();
+                        }
+                    }
+                });
+            }
             if ui.checkbox(&mut self.settings.moving_cards, "Contoh efek dan filter bergerak").on_hover_text("Matikan untuk menghemat baterai").changed() {
                 self.save_settings();
             }
