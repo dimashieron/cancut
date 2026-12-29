@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229-claude1">
+<link rel="stylesheet" href="style.css?v=20261229-claude2-no-footmark">
 <script>
 document.documentElement.classList.add("js");
 if("scrollRestoration" in history)history.scrollRestoration="manual";
@@ -30,7 +30,7 @@ if(performance.getEntriesByType("navigation")[0]?.type==="reload"){
 
 <header class="hero">
   <p class="pill-top">Editor video gratis buat Windows, Android, dan Linux</p>
-  <h1>Bukan aplikasi kikir<br><em>yang biasanya.</em></h1>
+  <h1><span>Bukan aplikasi kikir</span><br><em>yang biasanya.</em></h1>
   <p class="lede">CanCut itu editor video gratis, bahasanya Indonesia, ekspornya tanpa watermark. Potong video, kasih efek, bikin subtitle otomatis, selesai. Tidak perlu login dulu buat mulai.</p>
   <p class="joke">Author emg mau naik haji, tapi maybe ga gini caranya</p>
   <nav class="cta">
@@ -161,17 +161,14 @@ if(performance.getEntriesByType("navigation")[0]?.type==="reload"){
   <nav class="foot-links"><a href="#unduh">Unduh</a><a href="#source">Source code</a><a href="https://github.com/thumanggors/cancut">GitHub resmi</a><a href="https://github.com/dimashieron/cancut/tree/port-linux">Fork Linux</a></nav>
   <p>CanCut © 2026 Vexana Digital, lisensi MIT. Port Linux dan halaman ini kerja komunitas oleh dimashieron, dibantu <a href="https://muse.ai">Muse</a>. Bukan halaman resmi sampai maintainer menerimanya. <a href="CREDITS.md">Kredit</a></p>
   <p>CanCut proyek independen, tidak ada hubungan dengan CapCut atau ByteDance.</p>
-  <p class="foot-mark" aria-hidden="true">CanCut</p>
 </footer>
 <script>
 const nav=document.querySelector(".topbar"),stick=()=>nav.classList.toggle("stuck",scrollY>8);
 addEventListener("scroll",stick,{passive:true});stick();
-const revealEls=[...document.querySelectorAll(".hero-frame,main>section,.stats")];
-revealEls.forEach(el=>el.classList.add("reveal"));
-const showReveal=()=>revealEls.forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*.95)el.classList.add("in")});
-addEventListener("scroll",showReveal,{passive:true});
-addEventListener("resize",showReveal);
-showReveal();requestAnimationFrame(showReveal);
+if("IntersectionObserver" in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+  document.querySelectorAll("main>section,.stats").forEach(el=>{el.classList.add("reveal");io.observe(el)});
+}
 </script>
 </body>
 </html>
