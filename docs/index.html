@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CanCut — Editor video gratis dan open source</title>
+<meta name="description" content="CanCut adalah editor video gratis dan open source berbahasa Indonesia untuk Windows dan Android, dengan port Linux kontribusi komunitas. Ekspor tanpa watermark, tanpa wajib punya akun.">
+<link rel="icon" href="https://raw.githubusercontent.com/thumanggors/cancut/main/assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <img class="logo" src="https://raw.githubusercontent.com/thumanggors/cancut/main/assets/logo.png" alt="Logo CanCut" width="96" height="96">
+  <h1>CanCut</h1>
+  <p class="tagline">Editor video gratis dan open source, berbahasa Indonesia.<br>Ekspor tanpa watermark, tanpa wajib punya akun.</p>
+  <p class="badge">Website kontribusi komunitas dari fork — bukan website resmi sampai maintainer upstream menerimanya.</p>
+  <nav class="cta">
+    <a class="button primary" href="#unduh">Unduh</a>
+    <a class="button" href="https://github.com/thumanggors/cancut">Repo resmi</a>
+    <a class="button" href="https://github.com/dimashieron/cancut">Fork + port Linux</a>
+  </nav>
+  <img class="shot" src="gambar/beranda-windows.png" alt="Beranda CanCut di Windows">
+</header>
+
+<main>
+<section>
+  <h2>Kenapa CanCut</h2>
+  <div class="grid">
+    <article><h3>File tetap di perangkat</h3><p>Subtitle otomatis, hapus latar, dan bingkai otomatis diproses di komputer atau HP Anda sendiri.</p></article>
+    <article><h3>Tanpa watermark</h3><p>Semua fitur edit bisa dipakai tanpa akun dan tanpa watermark.</p></article>
+    <article><h3>AI pilihan Anda</h3><p>Agent AI bisa memakai Claude, OpenAI, Gemini, OpenRouter, atau server lokal. Anda menentukan data apa yang boleh dikirim.</p></article>
+    <article><h3>Kode terbuka</h3><p>Ditulis dengan Rust, satu basis kode untuk Windows dan Android. Port Linux di fork ini menambah target desktop Linux.</p></article>
+  </div>
+</section>
+
+<section>
+  <h2>Isinya</h2>
+  <img class="shot" src="gambar/pustaka.png" alt="Panel efek, transisi, filter, dan gaya subtitle CanCut">
+  <ul class="features">
+    <li><strong>Pustaka:</strong> 120 efek, 118 filter, 106 transisi, 52 gaya caption.</li>
+    <li><strong>Suara:</strong> 72 musik dan 71 efek suara, rekam suara, teks jadi suara.</li>
+    <li><strong>Subtitle:</strong> otomatis dari ucapan, impor dan simpan SRT, edit video lewat teks.</li>
+    <li><strong>Gambar:</strong> hapus latar, retouch wajah, lacak objek, kurva kecepatan, keyframe.</li>
+    <li><strong>Ekspor:</strong> 480p sampai 8K, MP4 atau MOV, H.264 atau HEVC.</li>
+  </ul>
+</section>
+
+<section id="unduh">
+  <h2>Unduh</h2>
+  <div class="grid downloads">
+    <article>
+      <h3>Windows</h3>
+      <p>Rilis resmi upstream. Unduh file <code>.exe</code> dari halaman rilis.</p>
+      <p>Installer belum memakai sertifikat penerbit, jadi SmartScreen bisa menampilkan peringatan.</p>
+      <a class="button primary" href="https://github.com/thumanggors/cancut/releases/latest">Unduh Windows</a>
+    </article>
+    <article>
+      <h3>Android</h3>
+      <p>Rilis resmi upstream untuk Android 10 ke atas, arm64. Unduh file <code>.apk</code> dari halaman rilis.</p>
+      <p>Android akan meminta izin memasang aplikasi dari luar Play Store.</p>
+      <a class="button primary" href="https://github.com/thumanggors/cancut/releases/latest">Unduh Android</a>
+    </article>
+    <article>
+      <h3>Linux</h3>
+      <p>Port kontribusi komunitas di fork ini, paket <code>.deb</code> amd64 untuk Debian/Ubuntu/Zorin. Belum rilis resmi upstream.</p>
+      <p>Pasang dengan <code>sudo apt install ./cancut_0.5.2-1_amd64.deb</code>, lalu buka CanCut dari menu aplikasi. FFmpeg sistem dipakai sebagai program terpisah.</p>
+      <a class="button primary" href="https://github.com/dimashieron/cancut/releases">Lihat rilis fork</a>
+      <a class="button" href="LINUX.md">Catatan Linux</a>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>Mulai dalam 60 detik</h2>
+  <ol>
+    <li>Unduh sesuai platform Anda.</li>
+    <li>Pasang, buka, lalu tekan <strong>Buat proyek</strong> (di HP: <strong>Video baru</strong>).</li>
+    <li>Masukkan video, potong di timeline, lalu tekan <strong>Ekspor</strong>.</li>
+  </ol>
+  <p>Subtitle otomatis mengunduh model suara saat pertama kali dipakai.</p>
+</section>
+
+<section>
+  <h2>Ikut membantu</h2>
+  <p>Laporan bug, ide, dan pull request diterima di repo resmi. Port Linux dan website ini disiapkan sebagai kontribusi komunitas lewat fork, untuk ditinjau maintainer upstream.</p>
+  <p><a href="https://github.com/thumanggors/cancut">github.com/thumanggors/cancut</a> · <a href="https://github.com/dimashieron/cancut">github.com/dimashieron/cancut</a></p>
+</section>
+</main>
+
+<footer>
+  <p>CanCut © 2026 Vexana Digital, lisensi MIT. Komponen lain memakai lisensinya masing-masing, termasuk FFmpeg (GPL); lihat <a href="https://github.com/thumanggors/cancut/blob/main/LISENSI.md">LISENSI.md</a>.</p>
+  <p>CanCut adalah proyek independen dan tidak terkait dengan CapCut atau ByteDance.</p>
+</footer>
+</body>
+</html>

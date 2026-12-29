@@ -1,0 +1,38 @@
+# CanCut untuk Linux (port kontribusi komunitas)
+
+Port Linux CanCut v0.5.2 untuk Debian/Ubuntu/Zorin x86_64. Ini kontribusi komunitas dari fork, belum rilis resmi upstream sampai maintainer menerimanya.
+
+## Pasang paket .deb
+
+```bash
+sudo apt install ./cancut_0.5.2-1_amd64.deb
+```
+
+Lalu buka **CanCut** dari menu aplikasi, atau jalankan `cancut` di terminal.
+
+## Dependensi
+
+Paket menarik dependensi Debian/Ubuntu ini lewat apt: `ffmpeg`, `libasound2t64 | libasound2`, `libxkbcommon0`, `libxkbcommon-x11-0`, `libwayland-client0`, `libx11-6`, `libxcb1`, `libgl1`, `libegl1`, `xdg-utils`, `fonts-noto-core | fonts-dejavu-core`.
+
+Opsional: `libsecret-tools` untuk GNOME Keyring, `espeak-ng` untuk suara pembaca, `xdg-desktop-portal` + portal GNOME untuk dialog file.
+
+FFmpeg yang dipakai adalah FFmpeg sistem (`/usr/bin/ffmpeg` dan `/usr/bin/ffprobe`), bukan bundel Windows.
+
+## Data
+
+- Data proyek/setelan: `~/.local/share/cancut`
+- Cache: `~/.cache/cancut`
+- Hasil ekspor bawaan: `~/Videos`
+- API key: GNOME Keyring lewat `secret-tool` bila tersedia; bila tidak, file mode 0600 di `~/.local/share/cancut/secrets/`.
+
+## Catatan port
+
+- Target Linux memakai eframe X11 + Wayland, dialog file rfd lewat xdg-desktop-portal.
+- Pembaruan otomatis upstream dimatikan di Linux; pasang `.deb` baru secara manual.
+- Suara pembaca memakai `espeak-ng` bila terpasang.
+- Model whisper/subtitle dan model AI lain mengikuti mekanisme unduh upstream bila fitur itu dipakai.
+- Terverifikasi build + GUI + impor + ekspor video pendek di VM Ubuntu 24.04; pengujian di Zorin pengguna masih berjalan.
+
+## Kredit dan lisensi
+
+CanCut © 2026 Vexana Digital, lisensi MIT. Lihat `LICENSE` dan `LISENSI.md`. FFmpeg adalah program terpisah dari paket sistem; lisensinya mengikuti paket FFmpeg distribusi.

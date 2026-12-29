@@ -4,13 +4,13 @@
 
 # CanCut
 
-**Editor video gratis dan open source untuk Windows dan Android, berbahasa Indonesia. Ekspor tanpa watermark, tanpa wajib punya akun.**
+**Editor video gratis dan open source untuk Windows, Android, dan Linux (port komunitas di fork ini), berbahasa Indonesia. Ekspor tanpa watermark, tanpa wajib punya akun.**
 
 [![Rilis](https://img.shields.io/github/v/release/thumanggors/cancut?label=rilis)](https://github.com/thumanggors/cancut/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/thumanggors/cancut/rilis.yml?branch=main&label=build)](https://github.com/thumanggors/cancut/actions/workflows/rilis.yml)
 [![Lisensi MIT](https://img.shields.io/github/license/thumanggors/cancut?label=lisensi)](LICENSE)
 
-[**Unduh untuk Windows dan Android**](https://github.com/thumanggors/cancut/releases/latest) · [English](README.en.md)
+[**Unduh untuk Windows dan Android**](https://github.com/thumanggors/cancut/releases/latest) · [Linux (.deb, port komunitas)](docs/LINUX.md) · [Website fork](docs/index.html) · [English](README.en.md)
 
 <img src="docs/gambar/demo-filter.gif" width="860" alt="Mengganti filter di CanCut saat video sedang diputar">
 
@@ -54,7 +54,7 @@ Installer Windows belum memakai sertifikat penerbit, jadi SmartScreen bisa menam
 
 ## Yang belum ada
 
-- Versi macOS, Linux, dan iOS.
+- Versi macOS dan iOS. Linux tersedia sebagai port komunitas di fork ini; lihat [docs/LINUX.md](docs/LINUX.md).
 - Tampilan dalam bahasa selain Indonesia.
 - Login Google dan sinkronisasi cloud belum aktif di rilis resmi.
 - Kerja tim dalam satu proyek, pustaka templat online, dan pembuatan gambar atau video dengan AI.
