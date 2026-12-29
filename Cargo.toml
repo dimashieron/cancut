@@ -43,6 +43,7 @@ windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Security_Cr
 [target.'cfg(target_os = "linux")'.dependencies]
 eframe = { version = "0.38.1", default-features = false, features = ["x11", "wayland", "accesskit"] }
 rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
+winit = { version = "0.30", default-features = false, features = ["x11", "wayland"] }
 libc = "0.2"
 
 [target.'cfg(target_os = "android")'.dependencies]

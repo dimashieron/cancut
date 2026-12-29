@@ -837,13 +837,24 @@ impl App {
             ctx.request_repaint_after(Duration::from_millis(200));
         }
         let dropped: Vec<PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).collect());
-        if !dropped.is_empty() && self.konversi.open {
-            self.convert_files(dropped);
-        } else if !dropped.is_empty() {
-            if !self.in_project {
-                self.new_project();
+        if !dropped.is_empty() {
+            let convert = self.konversi.open;
+            let (accepted, rejected) = supported_drops(dropped, if convert { CONVERT } else { MEDIA });
+            if rejected > 0 {
+                if accepted.is_empty() {
+                    self.fail("File yang dijatuhkan tidak didukung. Jatuhkan file video, audio, atau gambar; folder tidak bisa diimpor.");
+                } else {
+                    self.fail(format!("{rejected} file/folder dilewati karena tidak didukung."));
+                }
             }
-            self.import(dropped);
+            if !accepted.is_empty() && convert {
+                self.convert_files(accepted);
+            } else if !accepted.is_empty() {
+                if !self.in_project {
+                    self.new_project();
+                }
+                self.import(accepted);
+            }
         }
         if ctx.input(|i| i.viewport().close_requested()) && self.export.running() {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -1142,7 +1153,120 @@ impl App {
         });
     }
 
+    /// Bilah judul khusus Linux: dekorasi GNOME/XWayland diganti tombol
+    /// minimalis garis tipis di kanan agar bentuknya konsisten di Zorin.
+    #[cfg(target_os = "linux")]
+    fn linux_titlebar(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        let c = pal(&ctx);
+        let dark = ctx.theme() == egui::Theme::Dark;
+        let bar_fill = if dark { egui::Color32::from_rgb(0x11, 0x13, 0x18) } else { c.panel };
+        let icon = if dark { egui::Color32::WHITE } else { c.text };
+        let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+        egui::Panel::top("judul-linux")
+            .exact_size(36.0)
+            .show_separator_line(false)
+            .frame(egui::Frame::new().fill(bar_fill).inner_margin(0))
+            .show(ui, |ui| {
+                let bar = ui.available_rect_before_wrap();
+                let controls_w = 46.0 * 3.0;
+                let drag_rect = egui::Rect::from_min_max(bar.min, egui::pos2(bar.right() - controls_w, bar.bottom()));
+                let drag = ui.interact(drag_rect, egui::Id::unique("seret-jendela-linux"), egui::Sense::click_and_drag());
+                if drag.double_clicked() {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+                } else if drag.drag_started() {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+                }
+                let painter = ui.painter().clone();
+                painter.image(self.logo.id(), egui::Rect::from_min_size(bar.min + vec2(10.0, 7.0), vec2(22.0, 22.0)), egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
+                painter.text(bar.min + vec2(40.0, 18.0), Align2::LEFT_CENTER, "CanCut", egui::FontId::proportional(13.0), icon);
+                for (index, label) in ["Minimize", "Maximize", "Close"].into_iter().enumerate() {
+                    let rect = egui::Rect::from_min_size(egui::pos2(bar.right() - controls_w + index as f32 * 46.0, bar.top()), vec2(46.0, 36.0));
+                    let response = ui.interact(rect, egui::Id::unique(("tombol-jendela-linux", index)), egui::Sense::click());
+                    let label = if index == 1 && maximized { "Restore" } else { label };
+                    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+                    if response.hovered() {
+                        let hover = if index == 2 {
+                            egui::Color32::from_rgb(0xE8, 0x11, 0x23)
+                        } else if dark {
+                            egui::Color32::from_white_alpha(28)
+                        } else {
+                            egui::Color32::from_black_alpha(18)
+                        };
+                        painter.rect_filled(rect, 0, hover);
+                    }
+                    let center = rect.center();
+                    let stroke = egui::Stroke::new(1.2, if index == 2 && response.hovered() { egui::Color32::WHITE } else { icon });
+                    match index {
+                        0 => {
+                            painter.line_segment([center + vec2(-5.0, 3.0), center + vec2(5.0, 3.0)], stroke);
+                        }
+                        1 if maximized => {
+                            let back = egui::Rect::from_min_size(center + vec2(-2.0, -6.0), vec2(9.0, 9.0));
+                            let front = egui::Rect::from_min_size(center + vec2(-6.0, -2.0), vec2(9.0, 9.0));
+                            painter.rect_stroke(back, 0, stroke, egui::StrokeKind::Inside);
+                            painter.rect_filled(front, 0, if response.hovered() { c.hover } else { bar_fill });
+                            painter.rect_stroke(front, 0, stroke, egui::StrokeKind::Inside);
+                        }
+                        1 => {
+                            painter.rect_stroke(egui::Rect::from_center_size(center, vec2(10.0, 10.0)), 0, stroke, egui::StrokeKind::Inside);
+                        }
+                        _ => {
+                            painter.line_segment([center + vec2(-5.0, -5.0), center + vec2(5.0, 5.0)], stroke);
+                            painter.line_segment([center + vec2(5.0, -5.0), center + vec2(-5.0, 5.0)], stroke);
+                        }
+                    }
+                    if response.clicked() {
+                        match index {
+                            0 => ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true)),
+                            1 => ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized)),
+                            _ => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                        }
+                    }
+                }
+            });
+    }
+
+    /// Pegangan ubah ukuran untuk jendela Linux tanpa dekorasi bawaan.
+    #[cfg(target_os = "linux")]
+    fn linux_resize_handles(&self, ctx: &egui::Context) {
+        if ctx.input(|i| i.viewport().maximized.unwrap_or(false)) {
+            return;
+        }
+        let r = ctx.content_rect();
+        let edge = 6.0;
+        let corner = 14.0;
+        let handles = [
+            (egui::Rect::from_min_max(r.min + vec2(corner, 0.0), egui::pos2(r.right() - corner, edge)), egui::ResizeDirection::North, egui::CursorIcon::ResizeVertical),
+            (egui::Rect::from_min_max(egui::pos2(r.left() + corner, r.bottom() - edge), r.max - vec2(corner, 0.0)), egui::ResizeDirection::South, egui::CursorIcon::ResizeVertical),
+            (egui::Rect::from_min_max(egui::pos2(r.right() - edge, r.top() + corner), egui::pos2(r.right(), r.bottom() - corner)), egui::ResizeDirection::East, egui::CursorIcon::ResizeHorizontal),
+            (egui::Rect::from_min_max(egui::pos2(r.left(), r.top() + corner), egui::pos2(r.left() + edge, r.bottom() - corner)), egui::ResizeDirection::West, egui::CursorIcon::ResizeHorizontal),
+            (egui::Rect::from_min_size(r.min, vec2(corner, corner)), egui::ResizeDirection::NorthWest, egui::CursorIcon::ResizeNwSe),
+            (egui::Rect::from_min_size(egui::pos2(r.right() - corner, r.top()), vec2(corner, corner)), egui::ResizeDirection::NorthEast, egui::CursorIcon::ResizeNeSw),
+            (egui::Rect::from_min_size(r.max - vec2(corner, corner), vec2(corner, corner)), egui::ResizeDirection::SouthEast, egui::CursorIcon::ResizeNwSe),
+            (egui::Rect::from_min_size(egui::pos2(r.left(), r.bottom() - corner), vec2(corner, corner)), egui::ResizeDirection::SouthWest, egui::CursorIcon::ResizeNeSw),
+        ];
+        egui::Area::new(egui::Id::unique("ubah-ukuran-linux"))
+            .fixed_pos(r.min)
+            .order(egui::Order::Foreground)
+            .show(ctx, |ui| {
+                for (index, (rect, direction, cursor)) in handles.into_iter().enumerate() {
+                    let response = ui.interact(rect, egui::Id::unique(("pegangan-ukuran-linux", index)), egui::Sense::drag());
+                    if response.hovered() || response.dragged() {
+                        ctx.set_cursor_icon(cursor);
+                    }
+                    if response.drag_started() {
+                        ctx.send_viewport_cmd(egui::ViewportCommand::BeginResize(direction));
+                    }
+                }
+            });
+    }
+
     fn overlays(&mut self, ctx: &egui::Context) {
+        #[cfg(target_os = "linux")]
+        if !self.full {
+            self.linux_resize_handles(ctx);
+        }
         self.recovery(ctx);
         self.export_dialog(ctx);
         self.convert_dialog(ctx);
@@ -1184,6 +1308,10 @@ impl eframe::App for App {
         let ui = if sistem::PONSEL { &mut inside } else { ui };
         self.tick(&ctx);
         let c = pal(&ctx);
+        #[cfg(target_os = "linux")]
+        if !self.full {
+            self.linux_titlebar(ui);
+        }
         if !self.in_project {
             if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::BrowserBack)) {
                 self.back(&ctx);
@@ -1205,7 +1333,7 @@ impl eframe::App for App {
             self.overlays(&ctx);
             return;
         }
-        ui.painter().rect_filled(ui.max_rect(), 0, c.bg);
+        ui.painter().rect_filled(ui.available_rect_before_wrap(), 0, c.bg);
         egui::Panel::top("atas").exact_size(42.0).show_separator_line(false).frame(egui::Frame::new().fill(c.bg).inner_margin(egui::Margin::symmetric(10, 4))).show(ui, |ui| self.top_bar(ui));
         egui::Panel::bottom("bawah").resizable(true).show_separator_line(false).default_size(330.0).size_range(190.0..=600.0).frame(theme::card(&c, 0)).show(ui, |ui| self.timeline(ui));
         egui::Panel::left("kiri").resizable(true).show_separator_line(false).default_size(452.0).size_range(330.0..=640.0).frame(theme::card(&c, 2)).show(ui, |ui| self.left_panel(ui));
@@ -1251,12 +1379,70 @@ pub(crate) fn timecode(t: Ticks, fps: u32) -> String {
     format!("{:02}:{:02}:{:02}:{f:02}", s / 3600, s / 60 % 60, s % 60)
 }
 
+/// Pisahkan file hasil drag-and-drop yang bisa diimpor dari folder/format lain.
+fn supported_drops(paths: Vec<PathBuf>, extensions: &[&str]) -> (Vec<PathBuf>, usize) {
+    let mut accepted = Vec::new();
+    let mut rejected = 0;
+    for path in paths {
+        let supported = path.is_file()
+            && path
+                .extension()
+                .and_then(|ext| ext.to_str())
+                .is_some_and(|ext| extensions.iter().any(|allowed| ext.eq_ignore_ascii_case(allowed)));
+        if supported {
+            accepted.push(path);
+        } else {
+            rejected += 1;
+        }
+    }
+    (accepted, rejected)
+}
+
 pub fn launch(o: Options) -> eframe::Result {
-    let native = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_title("CanCut").with_inner_size([1360.0, 820.0]).with_min_inner_size([1040.0, 640.0]).with_icon(logo()).with_drag_and_drop(true),
-        ..Default::default()
-    };
+    let mut viewport = egui::ViewportBuilder::default().with_title("CanCut").with_inner_size([1360.0, 820.0]).with_min_inner_size([1040.0, 640.0]).with_icon(logo()).with_drag_and_drop(true);
+    #[cfg(target_os = "linux")]
+    {
+        // Tombol jendela digambar sendiri agar rapi dan konsisten di GNOME/Zorin.
+        viewport = viewport.with_decorations(false);
+    }
+    let mut native = eframe::NativeOptions { viewport, ..Default::default() };
+    // Backend Wayland winit 0.30 belum mengirim DroppedFile/HoveredFile ke egui,
+    // jadi drag-and-drop dari file manager hilang di sesi Wayland. Bila XWayland
+    // tersedia (DISPLAY terisi), paksa backend X11 agar event drop sampai.
+    // Tanpa DISPLAY, biarkan winit memilih Wayland seperti biasa.
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("DISPLAY").is_some_and(|display| !display.is_empty()) {
+        native.event_loop_builder = Some(Box::new(|builder| {
+            use winit::platform::x11::EventLoopBuilderExtX11;
+            builder.with_x11();
+        }));
+    }
     eframe::run_native("CanCut", native, Box::new(|cc| Ok(Box::new(App::new(cc, o)?))))
+}
+
+#[cfg(test)]
+mod drop_tests {
+    use super::*;
+
+    #[test]
+    fn supported_drops_filters_case_folder_and_unknown() {
+        let dir = std::env::temp_dir().join(format!("cancut-drop-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("folder.mp4")).unwrap();
+        let video = dir.join("klip.MP4");
+        let image = dir.join("gambar.png");
+        let unknown = dir.join("catatan.txt");
+        for path in [&video, &image, &unknown] {
+            std::fs::write(path, b"x").unwrap();
+        }
+        let (accepted, rejected) = supported_drops(
+            vec![video.clone(), image.clone(), unknown, dir.join("folder.mp4")],
+            MEDIA,
+        );
+        assert_eq!(accepted, vec![video, image]);
+        assert_eq!(rejected, 2);
+        let _ = std::fs::remove_dir_all(dir);
+    }
 }
 
 /// Logo CanCut milik pengguna.
