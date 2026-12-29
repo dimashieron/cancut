@@ -8,33 +8,38 @@
 <link rel="icon" href="https://raw.githubusercontent.com/thumanggors/cancut/main/assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-<style>html,body{background:linear-gradient(135deg,#d9fbff 0%,#e7e2ff 42%,#ffe3f0 78%,#fff3e2 100%)}</style>
-<link rel="stylesheet" href="style.css?v=20261229-1454">
-<script>if("scrollRestoration"in history)history.scrollRestoration="manual";if(!location.hash)addEventListener("DOMContentLoaded",()=>scrollTo({top:0,left:0,behavior:"instant"}));</script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261229-claude1">
+<script>
+document.documentElement.classList.add("js");
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+if(performance.getEntriesByType("navigation")[0]?.type==="reload"){
+  if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+  addEventListener("load",()=>scrollTo({top:0,behavior:"instant"}));
+}
+</script>
 </head>
 <body>
 <nav class="topbar">
   <a class="brand" href="./">CanCut</a>
   <span class="navlinks">
     <a href="#unduh">Unduh</a><a href="#fitur">Fitur</a><a href="#source">Source code</a>
-    <a href="https://github.com/thumanggors/cancut">GitHub resmi</a>
-  </span>
+    </span>
+  <span class="navright"><a href="https://github.com/thumanggors/cancut">GitHub resmi</a><a class="button primary sm" href="#unduh">Unduh</a></span>
 </nav>
 
 <header class="hero">
-  <p class="pill-top reveal">Editor video gratis · Windows · Android · Linux</p>
-  <h1 class="reveal d1">Bukan aplikasi kikir<br><em>yang biasanya.</em></h1>
-  <p class="lede reveal d2">CanCut itu editor video gratis, bahasanya Indonesia, ekspornya tanpa watermark. Potong video, kasih efek, bikin subtitle otomatis, selesai. Tidak perlu login dulu buat mulai.</p>
-  <p class="joke reveal d2">Author emg mau naik haji, tapi maybe ga gini caranya</p>
-  <nav class="cta reveal d3">
+  <p class="pill-top">Editor video gratis buat Windows, Android, dan Linux</p>
+  <h1>Bukan aplikasi kikir<br><em>yang biasanya.</em></h1>
+  <p class="lede">CanCut itu editor video gratis, bahasanya Indonesia, ekspornya tanpa watermark. Potong video, kasih efek, bikin subtitle otomatis, selesai. Tidak perlu login dulu buat mulai.</p>
+  <p class="joke">Author emg mau naik haji, tapi maybe ga gini caranya</p>
+  <nav class="cta">
     <a class="button primary" href="#unduh">Unduh gratis</a>
     <a class="button" href="#source">Lihat source code</a>
   </nav>
-  <p class="mono reveal d3">v0.5.2 · Windows &amp; Android resmi · Linux dari fork komunitas</p>
-  <p class="mono dim reveal d4">Windows · Android arm64 · Linux amd64 (.deb) · gratis · open source</p>
-  <div class="hero-frame reveal d5"><img class="shot" src="gambar/beranda-windows.png" width="1440" height="540" alt="Beranda CanCut"></div>
-  <div class="stats reveal d5">
+  <p class="mono">v0.5.2. Windows dan Android resmi, Linux dari fork komunitas.</p>
+  <div class="hero-frame"><img class="shot" src="gambar/beranda-windows.png" width="1440" height="540" alt="Beranda CanCut"></div>
+  <div class="stats">
     <div><strong>3</strong><span>Windows, Android, Linux</span></div>
     <div><strong>0</strong><span>watermark di hasil ekspor</span></div>
     <div><strong>120</strong><span>efek, 118 filter, 106 transisi</span></div>
@@ -57,14 +62,14 @@
   <img class="shot" src="gambar/pustaka.png" width="1720" height="570" alt="Panel efek dan filter CanCut">
 </section>
 
-<section>
-  <p class="eyebrow">Isi aplikasinya</p>
-  <h2>Yang biasa dipakai, ada.</h2>
-  <div class="tiles">
-    <figure class="tile wide"><img src="gambar/pustaka.png" width="1720" height="570" alt="Pustaka efek CanCut"><figcaption><strong>Efek, filter, transisi</strong><span>120 efek, 118 filter, 106 transisi. Tinggal klik, lihat hasilnya, pakai atau batalkan.</span></figcaption></figure>
-    <figure class="tile"><img src="gambar/lab-ai-android.png" width="480" height="994" alt="Lab AI CanCut di Android"><figcaption><strong>Lab AI</strong><span>Subtitle dan hapus latar langsung dari HP.</span></figcaption></figure>
-    <figure class="tile"><img src="gambar/demo-filter.gif" width="960" height="338" alt="Demo filter CanCut"><figcaption><strong>Pratinjau filter</strong><span>Hasilnya kelihatan sebelum ekspor, bukan sesudah.</span></figcaption></figure>
-  </div>
+<section class="split flip phone">
+  <div><p class="eyebrow">Lab AI</p><h2>Bisa dari HP juga.</h2><p>Subtitle dan hapus latar langsung dari Android.</p></div>
+  <img class="shot" src="gambar/lab-ai-android.png" width="480" height="994" alt="Lab AI CanCut di Android" loading="lazy">
+</section>
+
+<section class="split ">
+  <div><p class="eyebrow">Pratinjau filter</p><h2>Lihat dulu, baru ekspor.</h2><p>Ada 120 efek, 118 filter, dan 106 transisi. Klik, lihat hasilnya, pakai atau batalkan.</p></div>
+  <img class="shot" src="gambar/demo-filter.gif" width="960" height="338" alt="Demo filter CanCut" loading="lazy">
 </section>
 
 <section id="fitur">
@@ -80,13 +85,15 @@
   </div>
 </section>
 
-<section>
-  <p class="eyebrow">Sering ditanyakan</p>
-  <h2>Sebelum unduh.</h2>
+<section class="faq">
+  <div><p class="eyebrow">Sering ditanyakan</p>
+  <h2>Sebelum unduh.</h2></div>
+  <div class="faq-list">
   <details><summary>Benar gratis?</summary><p>Iya. Gratis, open source, ekspor tanpa watermark.</p></details>
   <details><summary>Harus login?</summary><p>Tidak buat edit biasa. Login cuma buat fitur sinkronisasi dan Agent AI tertentu.</p></details>
   <details><summary>Linux-nya resmi?</summary><p>Belum. Windows dan Android rilis resmi upstream. Linux .deb ini port komunitas dari fork, sudah diajukan ke maintainer lewat pull request.</p></details>
   <details><summary>Update-nya bagaimana?</summary><p>Windows dan Android ikut rilis resmi. Linux: unduh .deb terbaru, pasang menimpa versi lama. Proyek kamu tidak hilang.</p></details>
+  </div>
 </section>
 
 <section id="unduh">
@@ -98,22 +105,28 @@
       <h3>Windows</h3>
       <p class="version">v0.5.2 · .exe · ±92 MB</p>
       <p>Rilis resmi. Installer belum ditandatangani penerbit, jadi SmartScreen mungkin protes. Kalau percaya sumbernya: More info → Run anyway.</p>
+      <div class="dl-btns">
       <a class="button primary big" href="https://github.com/thumanggors/cancut/releases/download/v0.5.2/CanCut-Setup-0.5.2.exe">Unduh untuk Windows</a>
+      </div>
       <p class="small"><a href="https://github.com/thumanggors/cancut/releases/tag/v0.5.2">Catatan rilis</a><br>SHA-256: <code>c452407234c5ca8ca27d401189b8bfbf1b12a9e24ad00518483455033372c9ff</code></p>
     </article>
     <article>
       <h3>Android</h3>
       <p class="version">v0.5.2 · .apk arm64 · Android 10+ · ±104 MB</p>
       <p>Rilis resmi. Android akan minta izin pasang aplikasi dari luar Play Store, itu normal buat APK langsung.</p>
+      <div class="dl-btns">
       <a class="button primary big" href="https://github.com/thumanggors/cancut/releases/download/v0.5.2/CanCut-0.5.2.apk">Unduh untuk Android</a>
+      </div>
       <p class="small"><a href="https://github.com/thumanggors/cancut/releases/tag/v0.5.2">Catatan rilis</a><br>SHA-256: <code>52f45506155746274b681070104fc1429c8954322eb4949fef1793b4a6251470</code></p>
     </article>
     <article>
       <h3>Linux</h3>
       <p class="version">0.5.2-2 · .deb amd64 · ±17 MB</p>
       <p>Port komunitas buat Debian, Ubuntu, Zorin. Paketnya lagi disiapkan di rilis fork; source dan catatan build sudah bisa dibaca sekarang.</p>
+      <div class="dl-btns">
       <a class="button primary big" href="https://github.com/dimashieron/cancut/releases">Unduh Linux dari rilis fork</a>
       <a class="button big" href="LINUX.md">Cara pasang di Linux</a>
+      </div>
       <p class="small">Sudah dapat file .deb-nya? Pasang begini:<br><code>sudo apt install ./cancut_0.5.2-2_amd64.deb</code><br>lalu buka CanCut dari menu aplikasi.<br>SHA-256: <code>edff423b1f5fd3d30af6890159cbf985c14c8fcee7a76bfbabc4fe4190e0c5de</code></p>
     </article>
   </div>
@@ -145,8 +158,20 @@
 </main>
 
 <footer>
+  <nav class="foot-links"><a href="#unduh">Unduh</a><a href="#source">Source code</a><a href="https://github.com/thumanggors/cancut">GitHub resmi</a><a href="https://github.com/dimashieron/cancut/tree/port-linux">Fork Linux</a></nav>
   <p>CanCut © 2026 Vexana Digital, lisensi MIT. Port Linux dan halaman ini kerja komunitas oleh dimashieron, dibantu <a href="https://muse.ai">Muse</a>. Bukan halaman resmi sampai maintainer menerimanya. <a href="CREDITS.md">Kredit</a></p>
   <p>CanCut proyek independen, tidak ada hubungan dengan CapCut atau ByteDance.</p>
+  <p class="foot-mark" aria-hidden="true">CanCut</p>
 </footer>
+<script>
+const nav=document.querySelector(".topbar"),stick=()=>nav.classList.toggle("stuck",scrollY>8);
+addEventListener("scroll",stick,{passive:true});stick();
+const revealEls=[...document.querySelectorAll(".hero-frame,main>section,.stats")];
+revealEls.forEach(el=>el.classList.add("reveal"));
+const showReveal=()=>revealEls.forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*.95)el.classList.add("in")});
+addEventListener("scroll",showReveal,{passive:true});
+addEventListener("resize",showReveal);
+showReveal();requestAnimationFrame(showReveal);
+</script>
 </body>
 </html>
