@@ -78,6 +78,8 @@ pub struct Settings {
     pub moving_cards: bool,
     /// Pratinjau memakai salinan ringan 540p; mati = salinan lebih tajam.
     pub proxy: bool,
+    /// Shortcut pilihan pengguna: id aksi -> kombinasi tombol, misalnya "Ctrl+Shift+Z".
+    pub shortcuts: BTreeMap<String, String>,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -97,6 +99,7 @@ impl Default for Settings {
             list_view: false,
             moving_cards: true,
             proxy: true,
+            shortcuts: BTreeMap::new(),
         }
     }
 }

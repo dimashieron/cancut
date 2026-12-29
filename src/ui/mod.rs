@@ -16,6 +16,7 @@ mod ponsel;
 mod preview;
 mod rasio;
 mod rias;
+mod shortcuts;
 mod suara;
 pub mod theme;
 mod timeline;
@@ -187,6 +188,9 @@ pub struct App {
     mixer: Arc<Mixer>,
     pub playhead: Ticks,
     pub selection: Vec<u64>,
+    pub(crate) range_selection: Option<(Ticks, Ticks)>,
+    pub(crate) range_anchor: Option<Ticks>,
+    pub(crate) block_mode: bool,
     pub tab: Tab,
     pub side: Side,
     /// Kategori yang terbuka di tiap tab kiri, dan sub-halaman di panel kanan.
@@ -206,6 +210,8 @@ pub struct App {
     pub(crate) agent_ui: agent_panel::AgentUi,
     pub export: dialogs::ExportUi,
     pub(crate) show_settings: bool,
+    pub(crate) shortcut_capture: Option<&'static str>,
+    pub(crate) shortcut_message: Option<String>,
     pub(crate) show_licenses: bool,
     crashed: Vec<String>,
     pub(crate) families: Vec<String>,
@@ -285,6 +291,9 @@ impl App {
             mixer: Default::default(),
             playhead: 0,
             selection: vec![],
+            range_selection: None,
+            range_anchor: None,
+            block_mode: false,
             tab: Tab::Media,
             side: Side::Picture,
             pick: Pick::None,
@@ -294,6 +303,8 @@ impl App {
             rx,
             toast: None,
             show_settings: false,
+            shortcut_capture: None,
+            shortcut_message: None,
             show_licenses: false,
             crashed,
             families,
@@ -553,6 +564,18 @@ impl App {
         }
     }
     pub(crate) fn delete(&mut self, ripple: bool) {
+        if let Some((start, end)) = self.range_selection.take() {
+            self.range_anchor = None;
+            self.block_mode = false;
+            if end > start {
+                self.run(Command::DeleteRange { start: secs(start), end: secs(end), ripple });
+                self.selection.retain(|c| self.p.clip(*c).is_some());
+                if ripple {
+                    self.playhead = self.playhead.min(start);
+                }
+            }
+            return;
+        }
         if !self.selection.is_empty() {
             let clips = std::mem::take(&mut self.selection);
             let ripple = ripple || self.packed(&clips);
@@ -877,13 +900,26 @@ impl App {
         }
         let hit = |m: Modifiers, k: Key| ctx.input_mut(|i| i.consume_key(m, k));
         let (none, ctrl, shift) = (Modifiers::NONE, Modifiers::COMMAND, Modifiers::SHIFT);
-        if hit(Modifiers::COMMAND | shift, Key::Z) || hit(ctrl, Key::Y) {
+        let saved = self.settings.shortcuts.clone();
+        let saved = &saved;
+        let action_hit = |ctx: &egui::Context, id: &str| {
+            let action = shortcuts::ACTIONS.iter().find(|a| a.id == id).unwrap();
+            let primary = shortcuts::chord_for(saved, id);
+            if ctx.input_mut(|i| i.consume_key(primary.modifiers(), primary.key)) {
+                return true;
+            }
+            action.aliases.iter().any(|alias| {
+                shortcuts::alias_free(saved, id, *alias)
+                    && ctx.input_mut(|i| i.consume_key(alias.modifiers(), alias.key))
+            })
+        };
+        if action_hit(ctx, "redo") {
             self.redo();
         }
-        if hit(ctrl, Key::Z) {
+        if action_hit(ctx, "undo") {
             self.undo();
         }
-        if hit(none, Key::Space) {
+        if action_hit(ctx, "play") {
             self.toggle_play();
         }
         // Yang memakai Shift diperiksa dulu: Ctrl+B juga cocok saat Shift ditekan.
@@ -902,10 +938,10 @@ impl App {
         if hit(none, Key::P) {
             self.toggle_pack();
         }
-        if hit(none, Key::N) {
+        if action_hit(ctx, "snap") {
             self.toggle_snap();
         }
-        if hit(none, Key::S) || hit(ctrl, Key::B) {
+        if action_hit(ctx, "split") {
             self.split();
         }
         // Windows mengirim Shift+Delete sebagai perintah "potong ke papan klip".
@@ -916,16 +952,16 @@ impl App {
             }
             i.events.len() < n
         });
-        if cut || hit(shift, Key::Delete) {
+        if cut || action_hit(ctx, "ripple_delete") {
             self.delete(true);
         }
-        if hit(none, Key::Delete) || hit(none, Key::Backspace) {
+        if action_hit(ctx, "delete") {
             self.delete(false);
         }
-        if hit(none, Key::Q) {
+        if action_hit(ctx, "trim_start") {
             self.trim_to_playhead(crate::commands::Edge::Start);
         }
-        if hit(none, Key::W) {
+        if action_hit(ctx, "trim_end") {
             self.trim_to_playhead(crate::commands::Edge::End);
         }
         if hit(ctrl, Key::D)
@@ -936,18 +972,34 @@ impl App {
         if hit(ctrl, Key::A) {
             self.selection = self.p.clips().map(|c| c.id).collect();
         }
-        if hit(ctrl, Key::I) {
+        if action_hit(ctx, "import") {
             self.pick_files();
         }
-        if hit(ctrl, Key::E) {
+        if action_hit(ctx, "export") {
             self.open_export();
         }
-        if hit(none, Key::M) {
+        if action_hit(ctx, "range_start") {
+            self.range_anchor = Some(self.playhead);
+            self.range_selection = Some((self.playhead, self.playhead));
+            self.say("Awal blok ditandai. Geser garis putar lalu tekan Shift+B untuk akhir blok.");
+        }
+        if action_hit(ctx, "range_end") {
+            let start = self.range_anchor.unwrap_or(self.playhead);
+            let (a, b) = if start <= self.playhead { (start, self.playhead) } else { (self.playhead, start) };
+            self.range_selection = Some((a, b));
+            self.range_anchor = None;
+            self.say(format!("Blok rentang {:.2} detik dipilih. D hapus, Shift+Delete hapus dan rapatkan.", secs(b - a)));
+        }
+        if action_hit(ctx, "marker") {
             self.toggle_marker();
         }
         let escape = hit(none, Key::Escape);
         if escape && self.full {
             self.set_full(ctx, false);
+        } else if escape && self.range_selection.is_some() {
+            self.range_selection = None;
+            self.range_anchor = None;
+            self.block_mode = false;
         } else if escape {
             if std::mem::replace(&mut self.pick, Pick::None) == Pick::None {
                 self.selection.clear();

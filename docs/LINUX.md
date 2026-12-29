@@ -5,7 +5,7 @@ Port Linux CanCut v0.5.2 untuk Debian/Ubuntu/Zorin x86_64. Ini kontribusi komuni
 ## Pasang paket .deb
 
 ```bash
-sudo apt install ./cancut_0.5.2-2_amd64.deb
+sudo apt install ./cancut_0.5.2-3_amd64.deb
 ```
 
 Lalu buka **CanCut** dari menu aplikasi, atau jalankan `cancut` di terminal.
@@ -31,6 +31,8 @@ FFmpeg yang dipakai adalah FFmpeg sistem (`/usr/bin/ffmpeg` dan `/usr/bin/ffprob
 - Drag-and-drop file media dari file manager didukung. Di sesi Wayland, CanCut memakai XWayland bila `DISPLAY` tersedia karena backend Wayland winit 0.30 belum mengirim event file yang dijatuhkan.
 - Tombol jendela minimize/maximize/close digambar sendiri bergaya minimalis garis tipis di kanan agar konsisten di GNOME/Zorin; bilah judul bisa diseret dan diklik dua kali untuk maximize/restore.
 - Pembaruan otomatis upstream dimatikan di Linux; pasang `.deb` baru secara manual.
+- Pengaturan shortcut bisa diganti di Pengaturan; default C untuk cut, D untuk hapus, S dan Delete/Backspace tetap alias.
+- Seleksi blok rentang: tombol Blok lalu seret di timeline, atau B untuk awal dan Shift+B untuk akhir; D menghapus rentang, Shift+Delete menghapus dan merapatkan.
 - Suara pembaca memakai `espeak-ng` bila terpasang.
 - Model whisper/subtitle dan model AI lain mengikuti mekanisme unduh upstream bila fitur itu dipakai.
 - Terverifikasi build + GUI + impor + ekspor video pendek di VM Ubuntu 24.04; pengujian di Zorin pengguna masih berjalan.
