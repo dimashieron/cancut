@@ -129,16 +129,16 @@ impl App {
         if blade.on_hover_text("Mode pisau (B): klik klip untuk memotong di titik itu. A untuk mode pilih.").clicked() {
             self.blade_mode = !self.blade_mode;
             if self.blade_mode {
-                self.range_drag = None;
+                self.marquee_drag = None;
                 self.say("Mode pisau menyala. Klik klip di timeline untuk memotong di titik itu.");
             }
         }
         if let Some((a, b)) = self.range_selection.filter(|(a, b)| b > a) {
-            ui.label(RichText::new(format!("Blok {:.2} dtk", secs(b - a))).color(c.accent).small());
-            if ui.small_button("Batal blok").clicked() {
+            ui.label(RichText::new(format!("Rentang I/O {:.2} dtk", secs(b - a))).color(c.accent).small());
+            if ui.small_button("Batal rentang").clicked() {
                 self.range_selection = None;
                 self.range_anchor = None;
-                self.range_drag = None;
+                self.marquee_drag = None;
             }
         }
         ui.separator();
@@ -311,10 +311,12 @@ impl App {
         let (zoom, scroll) = (self.tl.zoom, self.tl.scroll);
         let x_of = move |t: Ticks| lane.left() + ((secs(t) - scroll) * zoom as f64) as f32;
         let t_of = move |x: f32| ticks(scroll + ((x - lane.left()) / zoom) as f64);
-        // Tanpa mode blok: klik biasa tetap memilih klip/garis putar,
-        // sedangkan seretan langsung di area track membuat blok rentang.
-        // Alt+seret dan seret bilah nama klip tetap untuk memindahkan klip;
-        // pegangan tepi tetap untuk trim dan mode pisau tidak berubah.
+        // Marquee seperti Photoshop/desktop: seret membentuk kotak seleksi,
+        // klip/sequence yang kena kotak terpilih. Kotak hanya tampil selama
+        // mouse ditahan; setelah dilepas hanya highlight klip yang menetap.
+        // Klik biasa tetap memilih satu klip/garis putar. Alt+seret dan seret
+        // bilah nama klip tetap memindahkan klip; pegangan tepi tetap trim.
+        let mut marquee_released = false;
         if !hp && !self.blade_mode {
             let body_lane = Rect::from_min_max(pos2(lane.left(), lane.top() + RULER), lane.max);
             let (pressed, dragging, released, pos, alt) = ui.input(|i| {
@@ -326,27 +328,17 @@ impl App {
             }
             if pressed && !alt {
                 if let Some(q) = pos.filter(|q| body_lane.contains(*q)) {
-                    let at = (t_of(q.x).max(0) / self.p.frame_ticks() * self.p.frame_ticks()).max(0);
-                    self.range_drag = Some((at, q));
+                    self.marquee_drag = Some((q, q));
                 }
             }
-            if dragging && !alt {
-                if let (Some((anchor, origin)), Some(q)) = (self.range_drag, pos) {
-                    if (q.x - origin.x).abs() >= 4.0 {
-                        let at = (t_of(q.x).max(0) / self.p.frame_ticks() * self.p.frame_ticks()).max(0);
-                        let (a, b) = if anchor <= at { (anchor, at) } else { (at, anchor) };
-                        self.range_selection = Some((a, b));
-                        self.range_anchor = None;
-                    }
+            if (dragging || released) && !alt {
+                if let (Some((origin, _)), Some(q)) = (self.marquee_drag, pos) {
+                    self.marquee_drag = Some((origin, q));
                 }
             }
-            if released && self.range_drag.take().is_some() {
-                if let Some((a, b)) = self.range_selection.filter(|(a, b)| b > a) {
-                    self.say(format!("Blok rentang {:.2} detik dipilih. D hapus, Ctrl+Shift+D atau Shift+Delete hapus dan rapatkan, Esc batal.", secs(b - a)));
-                }
-            }
+            marquee_released = released && self.marquee_drag.is_some();
         } else {
-            self.range_drag = None;
+            self.marquee_drag = None;
         }
 
         // Penggaris
@@ -441,6 +433,8 @@ impl App {
                     && q.x > lane.left()
                 {
                     self.selection.clear();
+                    self.range_selection = None;
+                    self.range_anchor = None;
                     if !hp {
                         self.seek(t_of(q.x) / p.frame_ticks() * p.frame_ticks());
                     }
@@ -624,10 +618,40 @@ impl App {
             }
         }
         let lp = paint.with_clip_rect(lane);
+        if let Some((origin, current)) = self.marquee_drag {
+            let marquee = Rect::from_two_pos(origin, current);
+            if marquee.width() >= 4.0 || marquee.height() >= 4.0 {
+                let mut picked = vec![];
+                for (track_id, _, lr) in &lanes {
+                    if let Some(track) = p.track(*track_id).filter(|t| !t.locked) {
+                        for cl in &track.clips {
+                            let r = Rect::from_min_max(pos2(x_of(cl.start), lr.top() + 1.0), pos2(x_of(cl.end()).max(x_of(cl.start) + 2.0), lr.bottom() - 1.0));
+                            if r.intersects(marquee) {
+                                picked.push(cl.id);
+                            }
+                        }
+                    }
+                }
+                self.selection = picked;
+                self.range_selection = None;
+                self.range_anchor = None;
+                if marquee_released {
+                    let n = self.selection.len();
+                    self.marquee_drag = None;
+                    if n > 0 {
+                        self.say(format!("{n} klip terpilih. D hapus, Ctrl+Shift+D atau Shift+Delete hapus dan rapatkan, Esc batal."));
+                    }
+                } else {
+                    lp.rect(marquee.intersect(lane), 0, c.accent.gamma_multiply(0.22), Stroke::new(1.5, c.accent), StrokeKind::Inside);
+                }
+            } else if marquee_released {
+                self.marquee_drag = None;
+            }
+        }
         if let Some((a, b)) = self.range_selection.filter(|(a, b)| b > a) {
             let r = Rect::from_min_max(pos2(x_of(a), lane.top()), pos2(x_of(b), lane.bottom()));
             lp.rect(r, 0, c.accent.gamma_multiply(0.28), Stroke::new(2.0, c.accent), StrokeKind::Inside);
-            lp.text(pos2(r.center().x, ruler.center().y), Align2::CENTER_CENTER, format!("Blok {:.2} dtk", secs(b - a)), FontId::proportional(11.0), c.text);
+            lp.text(pos2(r.center().x, ruler.center().y), Align2::CENTER_CENTER, format!("Rentang I/O {:.2} dtk", secs(b - a)), FontId::proportional(11.0), c.text);
         }
         if let Some(g) = guide {
             lp.vline(x_of(g), body.y_range(), Stroke::new(1.0, c.ok));
@@ -844,6 +868,8 @@ impl App {
                 }
             }
         } else if resp.clicked() || resp.secondary_clicked() {
+            self.range_selection = None;
+            self.range_anchor = None;
             let multi = self.multi || ui.input(|i| i.modifiers.command || i.modifiers.shift);
             if multi {
                 if selected { self.selection.retain(|x| *x != cl.id) } else { self.selection.push(cl.id) }
@@ -857,7 +883,7 @@ impl App {
             let alt = ui.input(|i| i.modifiers.alt);
             let name_strip = !self.small && q.y <= r.top() + 17.0;
             if self.small || alt || name_strip {
-                self.range_drag = None;
+                self.marquee_drag = None;
                 self.range_selection = None;
                 if !selected {
                     self.selection = vec![cl.id];
@@ -903,7 +929,7 @@ impl App {
                     paint.rect_filled(g.shrink2(vec2(2.0, 8.0)), 2, Color32::from_white_alpha(if h.hovered() { 230 } else { 130 }));
                 }
                 if h.drag_started() {
-                    self.range_drag = None;
+                    self.marquee_drag = None;
                     self.range_selection = None;
                     self.selection = vec![cl.id];
                     self.tl.drag = Some(Drag { clip: cl.id, kind: Kind::Trim(e), grab: 0, at: g.center() });

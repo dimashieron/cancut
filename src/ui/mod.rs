@@ -190,7 +190,7 @@ pub struct App {
     pub selection: Vec<u64>,
     pub(crate) range_selection: Option<(Ticks, Ticks)>,
     pub(crate) range_anchor: Option<Ticks>,
-    pub(crate) range_drag: Option<(Ticks, egui::Pos2)>,
+    pub(crate) marquee_drag: Option<(egui::Pos2, egui::Pos2)>,
     pub(crate) blade_mode: bool,
     pub tab: Tab,
     pub side: Side,
@@ -295,7 +295,7 @@ impl App {
             selection: vec![],
             range_selection: None,
             range_anchor: None,
-            range_drag: None,
+            marquee_drag: None,
             blade_mode: false,
             tab: Tab::Media,
             side: Side::Picture,
@@ -569,7 +569,7 @@ impl App {
     pub(crate) fn delete(&mut self, ripple: bool) {
         if let Some((start, end)) = self.range_selection.take() {
             self.range_anchor = None;
-            self.range_drag = None;
+            self.marquee_drag = None;
             if end > start {
                 self.run(Command::DeleteRange { start: secs(start), end: secs(end), ripple });
                 self.selection.retain(|c| self.p.clip(*c).is_some());
@@ -989,7 +989,7 @@ impl App {
         if action_hit(ctx, "blade") {
             self.blade_mode = !self.blade_mode;
             if self.blade_mode {
-                self.range_drag = None;
+                self.marquee_drag = None;
                 self.say("Mode pisau menyala. Klik klip di timeline untuk memotong di titik itu. A untuk mode pilih.");
             } else {
                 self.say("Mode pisau mati.");
@@ -997,8 +997,8 @@ impl App {
         }
         if action_hit(ctx, "select_mode") {
             self.blade_mode = false;
-            self.range_drag = None;
-            self.say("Mode pilih. Seret di timeline untuk memblok rentang.");
+            self.marquee_drag = None;
+            self.say("Mode pilih. Seret kotak di timeline untuk memilih klip/sequence.");
         }
         if action_hit(ctx, "import") {
             self.pick_files();
@@ -1024,10 +1024,13 @@ impl App {
         let escape = hit(none, Key::Escape);
         if escape && self.full {
             self.set_full(ctx, false);
-        } else if escape && (self.range_selection.is_some() || self.range_drag.is_some() || self.blade_mode) {
+        } else if escape && (self.range_selection.is_some() || self.marquee_drag.is_some() || self.blade_mode) {
+            if self.marquee_drag.is_some() {
+                self.selection.clear();
+            }
             self.range_selection = None;
             self.range_anchor = None;
-            self.range_drag = None;
+            self.marquee_drag = None;
             self.blade_mode = false;
         } else if escape {
             if std::mem::replace(&mut self.pick, Pick::None) == Pick::None {

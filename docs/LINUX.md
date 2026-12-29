@@ -5,7 +5,7 @@ Port Linux CanCut v0.5.2 untuk Debian/Ubuntu/Zorin x86_64. Ini kontribusi komuni
 ## Pasang paket .deb
 
 ```bash
-sudo apt install ./cancut_0.5.2-5_amd64.deb
+sudo apt install ./cancut_0.5.2-6_amd64.deb
 ```
 
 Lalu buka **CanCut** dari menu aplikasi, atau jalankan `cancut` di terminal.
@@ -33,7 +33,7 @@ FFmpeg yang dipakai adalah FFmpeg sistem (`/usr/bin/ffmpeg` dan `/usr/bin/ffprob
 - Pembaruan otomatis upstream dimatikan di Linux; pasang `.deb` baru secara manual.
 - Warna aksen bisa dipilih di Pengaturan (cyan, biru, ungu, pink, merah, oranye, kuning, hijau) dan tersimpan; tema gelap/terang/sistem tetap terpisah.
 - Pengaturan shortcut bisa diganti di Pengaturan; default C untuk cut, D untuk hapus, S dan Delete/Backspace tetap alias. Shortcut CapCut yang aksinya ada juga masuk: Ctrl+B potong, Ctrl+Shift+B potong semua track, B mode pisau, A mode pilih, Ctrl+Shift+D hapus rapatkan, I/O awal/akhir blok, T teks, Ctrl+S simpan, Ctrl+=/- zoom timeline.
-- Seleksi blok rentang: langsung seret di timeline tanpa mode/tombol Blok, atau I untuk awal dan O untuk akhir (Shift+B alias akhir); D menghapus rentang, Ctrl+Shift+D atau Shift+Delete menghapus dan merapatkan, Esc membatalkan. Alt+seret atau seret bilah nama klip untuk memindahkan klip.
+- Seleksi marquee seperti Photoshop/desktop: seret cursor di timeline membentuk kotak, klip/sequence yang kena kotak terpilih dan highlight-nya menetap setelah mouse dilepas, sedangkan kotaknya hilang; blok berikutnya mengganti pilihan. D menghapus klip terpilih, Ctrl+Shift+D atau Shift+Delete menghapus dan merapatkan, Esc membatalkan, klik biasa memilih satu klip. Rentang I/O tetap ada (I awal, O akhir, Shift+B alias akhir) untuk menghapus isi rentang waktu. Alt+seret atau seret bilah nama klip untuk memindahkan klip.
 - Suara pembaca memakai `espeak-ng` bila terpasang.
 - Model whisper/subtitle dan model AI lain mengikuti mekanisme unduh upstream bila fitur itu dipakai.
 - Terverifikasi build + GUI + impor + ekspor video pendek di VM Ubuntu 24.04; pengujian di Zorin pengguna masih berjalan.
