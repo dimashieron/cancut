@@ -124,21 +124,12 @@ impl App {
         if btn(ui, sel, ic::ARROWS_IN_LINE_HORIZONTAL, "Hapus dan rapatkan", "Shift+Delete") {
             self.delete(true);
         }
-        let block = ui.add(egui::Button::new(RichText::new("Blok").color(if self.block_mode { c.on_accent } else { c.text })).fill(if self.block_mode { c.accent } else { c.raised }));
-        block.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, self.block_mode, "Mode blok rentang"));
-        if block.on_hover_text("Mode blok: seret di timeline untuk memilih rentang waktu. I awal blok, O akhir blok.").clicked() {
-            self.block_mode = !self.block_mode;
-            if self.block_mode {
-                self.blade_mode = false;
-                self.say("Mode blok menyala. Seret di timeline untuk memilih rentang.");
-            }
-        }
         let blade = ui.add(egui::Button::new(RichText::new("Pisau").color(if self.blade_mode { c.on_accent } else { c.text })).fill(if self.blade_mode { c.accent } else { c.raised }));
         blade.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, self.blade_mode, "Mode pisau"));
         if blade.on_hover_text("Mode pisau (B): klik klip untuk memotong di titik itu. A untuk mode pilih.").clicked() {
             self.blade_mode = !self.blade_mode;
             if self.blade_mode {
-                self.block_mode = false;
+                self.range_drag = None;
                 self.say("Mode pisau menyala. Klik klip di timeline untuk memotong di titik itu.");
             }
         }
@@ -147,7 +138,7 @@ impl App {
             if ui.small_button("Batal blok").clicked() {
                 self.range_selection = None;
                 self.range_anchor = None;
-                self.block_mode = false;
+                self.range_drag = None;
             }
         }
         ui.separator();
@@ -320,29 +311,42 @@ impl App {
         let (zoom, scroll) = (self.tl.zoom, self.tl.scroll);
         let x_of = move |t: Ticks| lane.left() + ((secs(t) - scroll) * zoom as f64) as f32;
         let t_of = move |x: f32| ticks(scroll + ((x - lane.left()) / zoom) as f64);
-        if self.block_mode && !hp {
-            let (pressed, dragging, released, pos) = ui.input(|i| {
+        // Tanpa mode blok: klik biasa tetap memilih klip/garis putar,
+        // sedangkan seretan langsung di area track membuat blok rentang.
+        // Alt+seret dan seret bilah nama klip tetap untuk memindahkan klip;
+        // pegangan tepi tetap untuk trim dan mode pisau tidak berubah.
+        if !hp && !self.blade_mode {
+            let body_lane = Rect::from_min_max(pos2(lane.left(), lane.top() + RULER), lane.max);
+            let (pressed, dragging, released, pos, alt) = ui.input(|i| {
                 let p = &i.pointer;
-                (p.button_pressed(egui::PointerButton::Primary), p.is_decidedly_dragging(), p.any_released(), p.latest_pos().or(p.interact_pos()))
+                (p.button_pressed(egui::PointerButton::Primary), p.is_decidedly_dragging(), p.any_released(), p.latest_pos().or(p.interact_pos()), i.modifiers.alt)
             });
-            if let Some(q) = pos.filter(|q| lane.contains(*q)) {
-                let at = (t_of(q.x).max(0) / self.p.frame_ticks() * self.p.frame_ticks()).max(0);
-                if pressed {
-                    self.range_anchor = Some(at);
-                    self.range_selection = Some((at, at));
-                } else if dragging {
-                    if let Some(anchor) = self.range_anchor {
+            if pos.is_some_and(|q| body_lane.contains(q)) {
+                ui.ctx().set_cursor_icon(CursorIcon::Crosshair);
+            }
+            if pressed && !alt {
+                if let Some(q) = pos.filter(|q| body_lane.contains(*q)) {
+                    let at = (t_of(q.x).max(0) / self.p.frame_ticks() * self.p.frame_ticks()).max(0);
+                    self.range_drag = Some((at, q));
+                }
+            }
+            if dragging && !alt {
+                if let (Some((anchor, origin)), Some(q)) = (self.range_drag, pos) {
+                    if (q.x - origin.x).abs() >= 4.0 {
+                        let at = (t_of(q.x).max(0) / self.p.frame_ticks() * self.p.frame_ticks()).max(0);
                         let (a, b) = if anchor <= at { (anchor, at) } else { (at, anchor) };
                         self.range_selection = Some((a, b));
-                    }
-                }
-                if released && self.range_anchor.is_some() {
-                    self.range_anchor = None;
-                    if let Some((a, b)) = self.range_selection.filter(|(a, b)| b > a) {
-                        self.say(format!("Blok rentang {:.2} detik dipilih. D hapus, Shift+Delete hapus dan rapatkan.", secs(b - a)));
+                        self.range_anchor = None;
                     }
                 }
             }
+            if released && self.range_drag.take().is_some() {
+                if let Some((a, b)) = self.range_selection.filter(|(a, b)| b > a) {
+                    self.say(format!("Blok rentang {:.2} detik dipilih. D hapus, Ctrl+Shift+D atau Shift+Delete hapus dan rapatkan, Esc batal.", secs(b - a)));
+                }
+            }
+        } else {
+            self.range_drag = None;
         }
 
         // Penggaris
@@ -726,7 +730,7 @@ impl App {
         };
         let selected = self.selection.contains(&cl.id);
         let id = ui.scope_id().with(("klip", cl.id));
-        let resp = ui.interact(vis, id, if t.locked || self.block_mode || self.blade_mode || (self.small && !selected) { Sense::click() } else { Sense::click_and_drag() });
+        let resp = ui.interact(vis, id, if t.locked || self.blade_mode || (self.small && !selected) { Sense::click() } else { Sense::click_and_drag() });
         resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, format!("Klip {name}")));
         let dim = t.hidden || (t.kind == TrackKind::Audio && t.muted);
         paint.rect_filled(r, 5, if dim { base.gamma_multiply(0.4) } else { base });
@@ -850,10 +854,16 @@ impl App {
         if resp.drag_started_by(egui::PointerButton::Primary)
             && let Some(q) = ui.input(|i| i.pointer.press_origin())
         {
-            if !selected {
-                self.selection = vec![cl.id];
+            let alt = ui.input(|i| i.modifiers.alt);
+            let name_strip = !self.small && q.y <= r.top() + 17.0;
+            if self.small || alt || name_strip {
+                self.range_drag = None;
+                self.range_selection = None;
+                if !selected {
+                    self.selection = vec![cl.id];
+                }
+                self.tl.drag = Some(Drag { clip: cl.id, kind: Kind::Move, grab: ticks(((q.x - r.left()) / z) as f64), at: q });
             }
-            self.tl.drag = Some(Drag { clip: cl.id, kind: Kind::Move, grab: ticks(((q.x - r.left()) / z) as f64), at: q });
         }
         resp.context_menu(|ui| {
             let mut act = |ui: &mut egui::Ui, l: &str, m: Command| {
@@ -882,7 +892,7 @@ impl App {
         });
         // Pegangan trim di kedua tepi
         let grip = if self.small { 16.0 } else { 7.0 };
-        if !t.locked && !self.block_mode && !self.blade_mode && r.width() > 2.0 * grip && (!self.small || selected) {
+        if !t.locked && !self.blade_mode && r.width() > 2.0 * grip && (!self.small || selected) {
             for (e, x) in [(Edge::Start, r.left()), (Edge::End, r.right())] {
                 let g = Rect::from_min_max(pos2(if e == Edge::Start { x } else { x - grip }, r.top()), pos2(if e == Edge::Start { x + grip } else { x }, r.bottom()));
                 if !g.intersects(lane) {
@@ -893,6 +903,8 @@ impl App {
                     paint.rect_filled(g.shrink2(vec2(2.0, 8.0)), 2, Color32::from_white_alpha(if h.hovered() { 230 } else { 130 }));
                 }
                 if h.drag_started() {
+                    self.range_drag = None;
+                    self.range_selection = None;
                     self.selection = vec![cl.id];
                     self.tl.drag = Some(Drag { clip: cl.id, kind: Kind::Trim(e), grab: 0, at: g.center() });
                 }
