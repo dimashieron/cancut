@@ -450,9 +450,26 @@ impl App {
             super::theme::reveal(ui);
             ui.horizontal(|ui| {
                 ui.label("Tema");
-                for (id, l) in [("dark", "Gelap"), ("light", "Terang"), ("system", if crate::sistem::PONSEL { "Ikuti HP" } else { "Ikuti Windows" })] {
+                for (id, l) in [("dark", "Gelap"), ("light", "Terang"), ("system", if crate::sistem::PONSEL { "Ikuti HP" } else if cfg!(target_os = "linux") { "Ikuti sistem" } else { "Ikuti Windows" })] {
                     if ui.selectable_label(self.settings.theme == id, l).clicked() {
                         self.set_theme(ctx, id);
+                    }
+                }
+            });
+            ui.label("Warna aksen");
+            ui.horizontal_wrapped(|ui| {
+                for (id, label, ..) in super::theme::ACCENTS {
+                    let selected = self.settings.accent == *id;
+                    let (rect, response) = ui.allocate_exact_size(egui::vec2(58.0, 48.0), egui::Sense::click());
+                    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, *label));
+                    let center = rect.center_top() + egui::vec2(0.0, 16.0);
+                    ui.painter().circle_filled(center, 13.0, super::theme::accent_color(ctx, id));
+                    if selected || response.hovered() {
+                        ui.painter().circle_stroke(center, 16.0, egui::Stroke::new(if selected { 2.5 } else { 1.0 }, if selected { c.text } else { c.dim }));
+                    }
+                    ui.painter().text(rect.center_bottom() + egui::vec2(0.0, -7.0), egui::Align2::CENTER_CENTER, *label, egui::FontId::proportional(11.5), if selected { c.text } else { c.dim });
+                    if response.on_hover_text(format!("Warna aksen {label}")).clicked() {
+                        self.set_accent(ctx, id);
                     }
                 }
             });
@@ -532,9 +549,9 @@ impl App {
                     self.settings.shortcuts.clear();
                     self.shortcut_capture = None;
                     self.save_settings();
-                    self.shortcut_message = Some("Shortcut dikembalikan ke default: C untuk cut, D untuk hapus.".into());
+                    self.shortcut_message = Some("Shortcut dikembalikan ke default: C cut, D hapus, B mode pisau, A mode pilih, I/O awal/akhir blok.".into());
                 }
-                ui.label(RichText::new("Lainnya: P magnet, Ctrl+T teks, Ctrl+G gabung, ←/→ satu frame").color(c.dim).small());
+                ui.label(RichText::new("CapCut: Ctrl+B potong, Ctrl+Shift+B semua track, Ctrl+Shift+D hapus rapatkan, Ctrl+S simpan, Ctrl+=/- zoom timeline").color(c.dim).small());
             });
             ui.separator();
             }

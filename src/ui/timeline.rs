@@ -73,6 +73,12 @@ impl App {
     pub(crate) fn packed(&self, clips: &[u64]) -> bool {
         self.settings.pack && self.p.tracks.iter().find(|t| t.kind == TrackKind::Video).is_some_and(|t| !clips.is_empty() && clips.iter().all(|id| t.clips.iter().any(|c| c.id == *id)))
     }
+    pub(crate) fn zoom_timeline(&mut self, factor: f32) {
+        let old = self.tl.zoom;
+        self.tl.zoom = (self.tl.zoom * factor).clamp(2.0, 800.0);
+        let x = (secs(self.playhead) - self.tl.scroll) * old as f64;
+        self.tl.scroll = (secs(self.playhead) - x / self.tl.zoom as f64).max(0.0);
+    }
     /// Lebar kepala track.
     fn head(&self) -> f32 {
         if self.small { 40.0 } else { HEAD }
@@ -120,10 +126,20 @@ impl App {
         }
         let block = ui.add(egui::Button::new(RichText::new("Blok").color(if self.block_mode { c.on_accent } else { c.text })).fill(if self.block_mode { c.accent } else { c.raised }));
         block.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, self.block_mode, "Mode blok rentang"));
-        if block.on_hover_text("Mode blok: seret di timeline untuk memilih rentang waktu. B awal blok, Shift+B akhir blok.").clicked() {
+        if block.on_hover_text("Mode blok: seret di timeline untuk memilih rentang waktu. I awal blok, O akhir blok.").clicked() {
             self.block_mode = !self.block_mode;
             if self.block_mode {
+                self.blade_mode = false;
                 self.say("Mode blok menyala. Seret di timeline untuk memilih rentang.");
+            }
+        }
+        let blade = ui.add(egui::Button::new(RichText::new("Pisau").color(if self.blade_mode { c.on_accent } else { c.text })).fill(if self.blade_mode { c.accent } else { c.raised }));
+        blade.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, self.blade_mode, "Mode pisau"));
+        if blade.on_hover_text("Mode pisau (B): klik klip untuk memotong di titik itu. A untuk mode pilih.").clicked() {
+            self.blade_mode = !self.blade_mode;
+            if self.blade_mode {
+                self.block_mode = false;
+                self.say("Mode pisau menyala. Klik klip di timeline untuk memotong di titik itu.");
             }
         }
         if let Some((a, b)) = self.range_selection.filter(|(a, b)| b > a) {
@@ -710,7 +726,7 @@ impl App {
         };
         let selected = self.selection.contains(&cl.id);
         let id = ui.scope_id().with(("klip", cl.id));
-        let resp = ui.interact(vis, id, if t.locked || self.block_mode || (self.small && !selected) { Sense::click() } else { Sense::click_and_drag() });
+        let resp = ui.interact(vis, id, if t.locked || self.block_mode || self.blade_mode || (self.small && !selected) { Sense::click() } else { Sense::click_and_drag() });
         resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, format!("Klip {name}")));
         let dim = t.hidden || (t.kind == TrackKind::Audio && t.muted);
         paint.rect_filled(r, 5, if dim { base.gamma_multiply(0.4) } else { base });
@@ -812,7 +828,18 @@ impl App {
         }
         paint.rect_stroke(r, 5, if selected { Stroke::new(2.0, c.chosen) } else { Stroke::new(1.0, Color32::from_black_alpha(70)) }, StrokeKind::Inside);
 
-        if resp.clicked() || resp.secondary_clicked() {
+        if self.blade_mode && !t.locked {
+            ui.ctx().set_cursor_icon(CursorIcon::Crosshair);
+        }
+        if resp.clicked() && self.blade_mode && !t.locked {
+            if let Some(q) = resp.interact_pointer_pos() {
+                let at = cl.start + ticks(((q.x - r.left()) / z) as f64);
+                if at > cl.start && at < cl.end() {
+                    self.seek(at);
+                    cmds.push(Command::SplitClip { clip: Some(cl.id), at: secs(at) });
+                }
+            }
+        } else if resp.clicked() || resp.secondary_clicked() {
             let multi = self.multi || ui.input(|i| i.modifiers.command || i.modifiers.shift);
             if multi {
                 if selected { self.selection.retain(|x| *x != cl.id) } else { self.selection.push(cl.id) }
@@ -855,7 +882,7 @@ impl App {
         });
         // Pegangan trim di kedua tepi
         let grip = if self.small { 16.0 } else { 7.0 };
-        if !t.locked && !self.block_mode && r.width() > 2.0 * grip && (!self.small || selected) {
+        if !t.locked && !self.block_mode && !self.blade_mode && r.width() > 2.0 * grip && (!self.small || selected) {
             for (e, x) in [(Edge::Start, r.left()), (Edge::End, r.right())] {
                 let g = Rect::from_min_max(pos2(if e == Edge::Start { x } else { x - grip }, r.top()), pos2(if e == Edge::Start { x + grip } else { x }, r.bottom()));
                 if !g.intersects(lane) {

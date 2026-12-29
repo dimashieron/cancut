@@ -34,6 +34,8 @@ impl Chord {
             Key::ArrowRight => "→".into(),
             Key::ArrowUp => "↑".into(),
             Key::ArrowDown => "↓".into(),
+            Key::Plus => "=".into(),
+            Key::Minus => "-".into(),
             k => format!("{k:?}"),
         });
         parts.join("+")
@@ -108,35 +110,40 @@ const fn ctrl(key: Key) -> Chord { Chord::new(true, false, false, key) }
 pub(crate) const ACTIONS: &[Action] = &[
     Action { id: "play", label: "Putar / jeda", default: plain(Key::Space), aliases: &[] },
     Action { id: "split", label: "Cut / potong klip", default: plain(Key::C), aliases: &[plain(Key::S), ctrl(Key::B)] },
+    Action { id: "split_all", label: "Potong semua track", default: Chord::new(true, true, false, Key::B), aliases: &[] },
+    Action { id: "blade", label: "Mode pisau / blade", default: plain(Key::B), aliases: &[] },
+    Action { id: "select_mode", label: "Mode pilih", default: plain(Key::A), aliases: &[] },
     Action { id: "delete", label: "Hapus klip", default: plain(Key::D), aliases: &[plain(Key::Delete), plain(Key::Backspace)] },
-    Action { id: "ripple_delete", label: "Hapus dan rapatkan", default: Chord::new(false, true, false, Key::Delete), aliases: &[] },
-    Action { id: "trim_start", label: "Buang bagian kiri", default: plain(Key::Q), aliases: &[] },
-    Action { id: "trim_end", label: "Buang bagian kanan", default: plain(Key::W), aliases: &[] },
-    Action { id: "snap", label: "Snap / tempel otomatis", default: plain(Key::N), aliases: &[] },
+    Action { id: "ripple_delete", label: "Hapus dan rapatkan", default: Chord::new(false, true, false, Key::Delete), aliases: &[Chord::new(true, true, false, Key::D)] },
+    Action { id: "trim_start", label: "Buang kiri / ripple trim awal", default: plain(Key::Q), aliases: &[] },
+    Action { id: "trim_end", label: "Buang kanan / ripple trim akhir", default: plain(Key::W), aliases: &[] },
+    Action { id: "range_start", label: "Awal blok / titik masuk (in)", default: plain(Key::I), aliases: &[] },
+    Action { id: "range_end", label: "Akhir blok / titik keluar (out)", default: plain(Key::O), aliases: &[Chord::new(false, true, false, Key::B)] },
     Action { id: "marker", label: "Penanda", default: plain(Key::M), aliases: &[] },
-    Action { id: "range_start", label: "Awal blok rentang", default: plain(Key::B), aliases: &[] },
-    Action { id: "range_end", label: "Akhir blok rentang", default: Chord::new(false, true, false, Key::B), aliases: &[] },
+    Action { id: "pack", label: "Magnet track utama", default: plain(Key::P), aliases: &[] },
+    Action { id: "snap", label: "Snap / tempel otomatis", default: plain(Key::N), aliases: &[] },
+    Action { id: "text", label: "Tambah teks", default: plain(Key::T), aliases: &[ctrl(Key::T)] },
+    Action { id: "duplicate", label: "Duplikat klip", default: ctrl(Key::D), aliases: &[] },
+    Action { id: "group", label: "Klip gabungan", default: ctrl(Key::G), aliases: &[] },
+    Action { id: "ungroup", label: "Pisah klip gabungan", default: Chord::new(true, true, false, Key::G), aliases: &[] },
+    Action { id: "select_all", label: "Pilih semua klip", default: ctrl(Key::A), aliases: &[] },
+    Action { id: "save", label: "Simpan proyek", default: ctrl(Key::S), aliases: &[] },
     Action { id: "import", label: "Impor media", default: ctrl(Key::I), aliases: &[] },
     Action { id: "export", label: "Ekspor video", default: ctrl(Key::E), aliases: &[] },
     Action { id: "undo", label: "Urungkan", default: ctrl(Key::Z), aliases: &[] },
     Action { id: "redo", label: "Ulangi", default: Chord::new(true, true, false, Key::Z), aliases: &[ctrl(Key::Y)] },
+    Action { id: "frame_back", label: "Mundur satu frame", default: plain(Key::ArrowLeft), aliases: &[] },
+    Action { id: "frame_forward", label: "Maju satu frame", default: plain(Key::ArrowRight), aliases: &[] },
+    Action { id: "second_back", label: "Mundur satu detik", default: Chord::new(false, true, false, Key::ArrowLeft), aliases: &[] },
+    Action { id: "second_forward", label: "Maju satu detik", default: Chord::new(false, true, false, Key::ArrowRight), aliases: &[] },
+    Action { id: "home", label: "Ke awal proyek", default: plain(Key::Home), aliases: &[] },
+    Action { id: "end", label: "Ke akhir proyek", default: plain(Key::End), aliases: &[] },
+    Action { id: "zoom_in", label: "Perbesar timeline", default: ctrl(Key::Plus), aliases: &[] },
+    Action { id: "zoom_out", label: "Perkecil timeline", default: ctrl(Key::Minus), aliases: &[] },
 ];
 
 const RESERVED: &[(Chord, &str)] = &[
-    (plain(Key::P), "Magnet track utama"),
-    (ctrl(Key::T), "Tambah teks"),
-    (ctrl(Key::G), "Klip gabungan"),
-    (Chord::new(true, true, false, Key::G), "Pisah klip gabungan"),
-    (Chord::new(true, true, false, Key::B), "Potong semua track"),
-    (ctrl(Key::D), "Duplikat klip"),
-    (ctrl(Key::A), "Pilih semua"),
     (plain(Key::Escape), "Batal / lepas pilihan"),
-    (plain(Key::ArrowLeft), "Mundur satu frame"),
-    (plain(Key::ArrowRight), "Maju satu frame"),
-    (Chord::new(false, true, false, Key::ArrowLeft), "Mundur satu detik"),
-    (Chord::new(false, true, false, Key::ArrowRight), "Maju satu detik"),
-    (plain(Key::Home), "Ke awal"),
-    (plain(Key::End), "Ke akhir"),
 ];
 
 pub(crate) fn chord_for(saved: &BTreeMap<String, String>, id: &str) -> Chord {
@@ -175,5 +182,8 @@ mod tests {
         let saved = BTreeMap::new();
         assert_eq!(conflict(&saved, "undo", plain(Key::C)), Some("Cut / potong klip"));
         assert_eq!(conflict(&saved, "undo", plain(Key::P)), Some("Magnet track utama"));
+        assert_eq!(chord_for(&saved, "blade"), plain(Key::B));
+        assert_eq!(chord_for(&saved, "range_start"), plain(Key::I));
+        assert_eq!(chord_for(&saved, "range_end"), plain(Key::O));
     }
 }

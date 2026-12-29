@@ -191,6 +191,7 @@ pub struct App {
     pub(crate) range_selection: Option<(Ticks, Ticks)>,
     pub(crate) range_anchor: Option<Ticks>,
     pub(crate) block_mode: bool,
+    pub(crate) blade_mode: bool,
     pub tab: Tab,
     pub side: Side,
     /// Kategori yang terbuka di tiap tab kiri, dan sub-halaman di panel kanan.
@@ -263,6 +264,7 @@ impl App {
         let store = Store::new(o.data.clone())?;
         let settings = store.settings();
         theme::apply(&cc.egui_ctx, &settings.theme);
+        theme::apply_accent(&cc.egui_ctx, &settings.accent);
         let lib = Library::new(o.cache)?;
         let ctx = cc.egui_ctx.clone();
         *lib.notify.write().unwrap() = Some(Box::new(move || ctx.request_repaint()));
@@ -294,6 +296,7 @@ impl App {
             range_selection: None,
             range_anchor: None,
             block_mode: false,
+            blade_mode: false,
             tab: Tab::Media,
             side: Side::Picture,
             pick: Pick::None,
@@ -899,7 +902,7 @@ impl App {
             return;
         }
         let hit = |m: Modifiers, k: Key| ctx.input_mut(|i| i.consume_key(m, k));
-        let (none, ctrl, shift) = (Modifiers::NONE, Modifiers::COMMAND, Modifiers::SHIFT);
+        let none = Modifiers::NONE;
         let saved = self.settings.shortcuts.clone();
         let saved = &saved;
         let action_hit = |ctx: &egui::Context, id: &str| {
@@ -922,20 +925,31 @@ impl App {
         if action_hit(ctx, "play") {
             self.toggle_play();
         }
-        // Yang memakai Shift diperiksa dulu: Ctrl+B juga cocok saat Shift ditekan.
-        if hit(ctrl | shift, Key::B) {
+        // Yang memakai Shift/Ctrl diperiksa dulu: Ctrl+B juga cocok saat Shift ditekan.
+        if action_hit(ctx, "split_all") {
             self.split_all();
         }
-        if hit(ctrl | shift, Key::G) {
+        if action_hit(ctx, "ungroup") {
             self.ungroup();
         }
-        if hit(ctrl, Key::G) {
+        if action_hit(ctx, "group") {
             self.group();
         }
-        if hit(ctrl, Key::T) {
+        if action_hit(ctx, "save") {
+            self.store.save(self.p.clone());
+            self.store.flush();
+            self.say("Proyek tersimpan.");
+        }
+        if action_hit(ctx, "zoom_in") {
+            self.zoom_timeline(1.4);
+        }
+        if action_hit(ctx, "zoom_out") {
+            self.zoom_timeline(1.0 / 1.4);
+        }
+        if action_hit(ctx, "text") {
             self.apply_card(cards::Card::Text(0), None, self.playhead);
         }
-        if hit(none, Key::P) {
+        if action_hit(ctx, "pack") {
             self.toggle_pack();
         }
         if action_hit(ctx, "snap") {
@@ -964,13 +978,27 @@ impl App {
         if action_hit(ctx, "trim_end") {
             self.trim_to_playhead(crate::commands::Edge::End);
         }
-        if hit(ctrl, Key::D)
+        if action_hit(ctx, "duplicate")
             && let Some(c) = self.selection.first().copied()
         {
             self.run(Command::DuplicateClip { clip: c });
         }
-        if hit(ctrl, Key::A) {
+        if action_hit(ctx, "select_all") {
             self.selection = self.p.clips().map(|c| c.id).collect();
+        }
+        if action_hit(ctx, "blade") {
+            self.blade_mode = !self.blade_mode;
+            if self.blade_mode {
+                self.block_mode = false;
+                self.say("Mode pisau menyala. Klik klip di timeline untuk memotong di titik itu. A untuk mode pilih.");
+            } else {
+                self.say("Mode pisau mati.");
+            }
+        }
+        if action_hit(ctx, "select_mode") {
+            self.blade_mode = false;
+            self.block_mode = false;
+            self.say("Mode pilih.");
         }
         if action_hit(ctx, "import") {
             self.pick_files();
@@ -981,7 +1009,7 @@ impl App {
         if action_hit(ctx, "range_start") {
             self.range_anchor = Some(self.playhead);
             self.range_selection = Some((self.playhead, self.playhead));
-            self.say("Awal blok ditandai. Geser garis putar lalu tekan Shift+B untuk akhir blok.");
+            self.say("Titik masuk/awal blok ditandai. Geser garis putar lalu tekan O untuk titik keluar/akhir blok.");
         }
         if action_hit(ctx, "range_end") {
             let start = self.range_anchor.unwrap_or(self.playhead);
@@ -996,28 +1024,33 @@ impl App {
         let escape = hit(none, Key::Escape);
         if escape && self.full {
             self.set_full(ctx, false);
-        } else if escape && self.range_selection.is_some() {
+        } else if escape && (self.range_selection.is_some() || self.blade_mode || self.block_mode) {
             self.range_selection = None;
             self.range_anchor = None;
             self.block_mode = false;
+            self.blade_mode = false;
         } else if escape {
             if std::mem::replace(&mut self.pick, Pick::None) == Pick::None {
                 self.selection.clear();
             }
         }
         let f = self.p.frame_ticks();
-        for (k, d) in [(Key::ArrowLeft, -1), (Key::ArrowRight, 1)] {
-            if hit(shift, k) {
-                self.seek(self.playhead + d * TPS);
-            }
-            if hit(none, k) {
-                self.seek((self.playhead / f + d) * f);
-            }
+        if action_hit(ctx, "second_back") {
+            self.seek(self.playhead - TPS);
         }
-        if hit(none, Key::Home) {
+        if action_hit(ctx, "second_forward") {
+            self.seek(self.playhead + TPS);
+        }
+        if action_hit(ctx, "frame_back") {
+            self.seek((self.playhead / f - 1) * f);
+        }
+        if action_hit(ctx, "frame_forward") {
+            self.seek((self.playhead / f + 1) * f);
+        }
+        if action_hit(ctx, "home") {
             self.seek(0);
         }
-        if hit(none, Key::End) {
+        if action_hit(ctx, "end") {
             self.seek(self.p.duration());
         }
     }
@@ -1025,13 +1058,32 @@ impl App {
     fn top_bar(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
         let bar = ui.max_rect();
-        // Nama proyek tepat di tengah jendela.
+        // Linux: satu bar saja. Kontrol aplikasi di kiri tombol jendela.
+        let controls_w = if cfg!(target_os = "linux") { 46.0 * 3.0 } else { 0.0 };
+        let content = egui::Rect::from_min_max(
+            bar.min + vec2(10.0, 4.0),
+            egui::pos2(bar.right() - controls_w - if controls_w > 0.0 { 8.0 } else { 10.0 }, bar.bottom() - 4.0),
+        );
+        #[cfg(target_os = "linux")]
+        {
+            let ctx = ui.ctx().clone();
+            let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+            let drag_rect = egui::Rect::from_min_max(bar.min, egui::pos2(bar.right() - controls_w, bar.bottom()));
+            let drag = ui.interact(drag_rect, egui::Id::unique("seret-jendela-linux"), egui::Sense::click_and_drag());
+            if drag.double_clicked() {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+            } else if drag.drag_started() {
+                ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+            }
+        }
+        // Nama proyek tepat di tengah area aplikasi.
         let w = 240.0;
         {
-            let ui = &mut ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_center_size(bar.center(), vec2(w, bar.height()))).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)));
+            let ui = &mut ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_center_size(content.center(), vec2(w, content.height()))).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)));
             self.name_edit(ui, Align2::CENTER_CENTER);
         }
-        ui.horizontal_centered(|ui| {
+        let mut content_ui = ui.new_child(egui::UiBuilder::new().max_rect(content));
+        content_ui.horizontal_centered(|ui| {
             ui.add(egui::Image::new((self.logo.id(), vec2(26.0, 26.0))));
             ui.label(bold("CanCut").size(15.0));
             ui.menu_button(format!("Menu {}", ic::CARET_DOWN), |ui| {
@@ -1090,6 +1142,8 @@ impl App {
                 self.job_status(ui);
             });
         });
+        #[cfg(target_os = "linux")]
+        self.linux_window_controls(ui, bar, c.bg);
     }
     fn name_edit(&mut self, ui: &mut egui::Ui, align: Align2) {
         let id = egui::Id::unique("nama-proyek");
@@ -1108,6 +1162,11 @@ impl App {
     pub(crate) fn set_theme(&mut self, ctx: &egui::Context, t: &str) {
         self.settings.theme = t.into();
         theme::apply(ctx, t);
+        self.save_settings();
+    }
+    pub(crate) fn set_accent(&mut self, ctx: &egui::Context, id: &str) {
+        self.settings.accent = id.into();
+        theme::apply_accent(ctx, id);
         self.save_settings();
     }
     /// Pustaka efek lanjutan sudah disiapkan GPU.
@@ -1205,6 +1264,62 @@ impl App {
         });
     }
 
+    /// Tombol minimize/maximize/close minimalis di ujung kanan bar.
+    #[cfg(target_os = "linux")]
+    fn linux_window_controls(&mut self, ui: &mut egui::Ui, bar: egui::Rect, bar_fill: egui::Color32) {
+        let ctx = ui.ctx().clone();
+        let c = pal(&ctx);
+        let dark = ctx.theme() == egui::Theme::Dark;
+        let icon = if dark { egui::Color32::WHITE } else { c.text };
+        let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+        let controls_w = 46.0 * 3.0;
+        let painter = ui.painter().clone();
+        for (index, label) in ["Minimize", "Maximize", "Close"].into_iter().enumerate() {
+            let rect = egui::Rect::from_min_size(egui::pos2(bar.right() - controls_w + index as f32 * 46.0, bar.top()), vec2(46.0, bar.height()));
+            let response = ui.interact(rect, egui::Id::unique(("tombol-jendela-linux", index)), egui::Sense::click());
+            let label = if index == 1 && maximized { "Restore" } else { label };
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+            if response.hovered() {
+                let hover = if index == 2 {
+                    egui::Color32::from_rgb(0xE8, 0x11, 0x23)
+                } else if dark {
+                    egui::Color32::from_white_alpha(28)
+                } else {
+                    egui::Color32::from_black_alpha(18)
+                };
+                painter.rect_filled(rect, 0, hover);
+            }
+            let center = rect.center();
+            let stroke = egui::Stroke::new(1.2, if index == 2 && response.hovered() { egui::Color32::WHITE } else { icon });
+            match index {
+                0 => {
+                    painter.line_segment([center + vec2(-5.0, 3.0), center + vec2(5.0, 3.0)], stroke);
+                }
+                1 if maximized => {
+                    let back = egui::Rect::from_min_size(center + vec2(-2.0, -6.0), vec2(9.0, 9.0));
+                    let front = egui::Rect::from_min_size(center + vec2(-6.0, -2.0), vec2(9.0, 9.0));
+                    painter.rect_stroke(back, 0, stroke, egui::StrokeKind::Inside);
+                    painter.rect_filled(front, 0, if response.hovered() { c.hover } else { bar_fill });
+                    painter.rect_stroke(front, 0, stroke, egui::StrokeKind::Inside);
+                }
+                1 => {
+                    painter.rect_stroke(egui::Rect::from_center_size(center, vec2(10.0, 10.0)), 0, stroke, egui::StrokeKind::Inside);
+                }
+                _ => {
+                    painter.line_segment([center + vec2(-5.0, -5.0), center + vec2(5.0, 5.0)], stroke);
+                    painter.line_segment([center + vec2(5.0, -5.0), center + vec2(-5.0, 5.0)], stroke);
+                }
+            }
+            if response.clicked() {
+                match index {
+                    0 => ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true)),
+                    1 => ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized)),
+                    _ => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                }
+            }
+        }
+    }
+
     /// Bilah judul khusus Linux: dekorasi GNOME/XWayland diganti tombol
     /// minimalis garis tipis di kanan agar bentuknya konsisten di Zorin.
     #[cfg(target_os = "linux")]
@@ -1232,50 +1347,7 @@ impl App {
                 let painter = ui.painter().clone();
                 painter.image(self.logo.id(), egui::Rect::from_min_size(bar.min + vec2(10.0, 7.0), vec2(22.0, 22.0)), egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
                 painter.text(bar.min + vec2(40.0, 18.0), Align2::LEFT_CENTER, "CanCut", egui::FontId::proportional(13.0), icon);
-                for (index, label) in ["Minimize", "Maximize", "Close"].into_iter().enumerate() {
-                    let rect = egui::Rect::from_min_size(egui::pos2(bar.right() - controls_w + index as f32 * 46.0, bar.top()), vec2(46.0, 36.0));
-                    let response = ui.interact(rect, egui::Id::unique(("tombol-jendela-linux", index)), egui::Sense::click());
-                    let label = if index == 1 && maximized { "Restore" } else { label };
-                    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
-                    if response.hovered() {
-                        let hover = if index == 2 {
-                            egui::Color32::from_rgb(0xE8, 0x11, 0x23)
-                        } else if dark {
-                            egui::Color32::from_white_alpha(28)
-                        } else {
-                            egui::Color32::from_black_alpha(18)
-                        };
-                        painter.rect_filled(rect, 0, hover);
-                    }
-                    let center = rect.center();
-                    let stroke = egui::Stroke::new(1.2, if index == 2 && response.hovered() { egui::Color32::WHITE } else { icon });
-                    match index {
-                        0 => {
-                            painter.line_segment([center + vec2(-5.0, 3.0), center + vec2(5.0, 3.0)], stroke);
-                        }
-                        1 if maximized => {
-                            let back = egui::Rect::from_min_size(center + vec2(-2.0, -6.0), vec2(9.0, 9.0));
-                            let front = egui::Rect::from_min_size(center + vec2(-6.0, -2.0), vec2(9.0, 9.0));
-                            painter.rect_stroke(back, 0, stroke, egui::StrokeKind::Inside);
-                            painter.rect_filled(front, 0, if response.hovered() { c.hover } else { bar_fill });
-                            painter.rect_stroke(front, 0, stroke, egui::StrokeKind::Inside);
-                        }
-                        1 => {
-                            painter.rect_stroke(egui::Rect::from_center_size(center, vec2(10.0, 10.0)), 0, stroke, egui::StrokeKind::Inside);
-                        }
-                        _ => {
-                            painter.line_segment([center + vec2(-5.0, -5.0), center + vec2(5.0, 5.0)], stroke);
-                            painter.line_segment([center + vec2(5.0, -5.0), center + vec2(-5.0, 5.0)], stroke);
-                        }
-                    }
-                    if response.clicked() {
-                        match index {
-                            0 => ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true)),
-                            1 => ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized)),
-                            _ => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
-                        }
-                    }
-                }
+                self.linux_window_controls(ui, bar, bar_fill);
             });
     }
 
@@ -1361,7 +1433,7 @@ impl eframe::App for App {
         self.tick(&ctx);
         let c = pal(&ctx);
         #[cfg(target_os = "linux")]
-        if !self.full {
+        if !self.full && (!self.in_project || self.small) {
             self.linux_titlebar(ui);
         }
         if !self.in_project {
@@ -1386,7 +1458,7 @@ impl eframe::App for App {
             return;
         }
         ui.painter().rect_filled(ui.available_rect_before_wrap(), 0, c.bg);
-        egui::Panel::top("atas").exact_size(42.0).show_separator_line(false).frame(egui::Frame::new().fill(c.bg).inner_margin(egui::Margin::symmetric(10, 4))).show(ui, |ui| self.top_bar(ui));
+        egui::Panel::top("atas").exact_size(42.0).show_separator_line(false).frame(egui::Frame::new().fill(c.bg).inner_margin(if cfg!(target_os = "linux") { egui::Margin::same(0) } else { egui::Margin::symmetric(10, 4) })).show(ui, |ui| self.top_bar(ui));
         egui::Panel::bottom("bawah").resizable(true).show_separator_line(false).default_size(330.0).size_range(190.0..=600.0).frame(theme::card(&c, 0)).show(ui, |ui| self.timeline(ui));
         egui::Panel::left("kiri").resizable(true).show_separator_line(false).default_size(452.0).size_range(330.0..=640.0).frame(theme::card(&c, 2)).show(ui, |ui| self.left_panel(ui));
         egui::Panel::right("kanan").resizable(true).show_separator_line(false).default_size(372.0).size_range(300.0..=480.0).frame(theme::card(&c, 10)).show(ui, |ui| self.inspector(ui));
