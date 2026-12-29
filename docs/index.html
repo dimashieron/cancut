@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229-anchor">
+<link rel="stylesheet" href="style.css?v=20261229-copy">
 <script>
 document.documentElement.classList.add("js");
 if("scrollRestoration" in history)history.scrollRestoration="manual";
@@ -126,9 +126,14 @@ if(performance.getEntriesByType("navigation")[0]?.type==="reload"){
       <p>Port komunitas buat Debian, Ubuntu, Zorin. Paketnya lagi disiapkan di rilis fork; source dan catatan build sudah bisa dibaca sekarang.</p>
       <div class="dl-btns">
       <a class="button primary big" href="https://github.com/dimashieron/cancut/releases">Unduh Linux dari rilis fork</a>
-      <a class="button big" href="LINUX.md">Cara pasang di Linux</a>
       </div>
-      <p class="small">Sudah dapat file .deb-nya? Pasang begini:<br><code>sudo apt install ./cancut_0.5.2-2_amd64.deb</code><br>lalu buka CanCut dari menu aplikasi.<br>SHA-256: <code>edff423b1f5fd3d30af6890159cbf985c14c8fcee7a76bfbabc4fe4190e0c5de</code></p>
+      <div class="install-copy">
+        <p class="small">Sudah dapat file .deb-nya? Pasang begini:</p>
+        <div class="copy-box"><code>sudo apt install ./cancut_0.5.2-2_amd64.deb</code><button type="button" class="copy-btn" data-copy="sudo apt install ./cancut_0.5.2-2_amd64.deb" aria-label="Salin perintah pasang Linux">Salin</button></div>
+        <p class="small">Lalu buka CanCut dari menu aplikasi.</p>
+        <p class="small">SHA-256:</p>
+        <div class="copy-box"><code>edff423b1f5fd3d30af6890159cbf985c14c8fcee7a76bfbabc4fe4190e0c5de</code><button type="button" class="copy-btn" data-copy="edff423b1f5fd3d30af6890159cbf985c14c8fcee7a76bfbabc4fe4190e0c5de" aria-label="Salin SHA-256 paket Linux">Salin</button></div>
+      </div>
     </article>
   </div>
   <ol class="steps">
@@ -168,6 +173,13 @@ const nav=document.querySelector(".topbar"),stick=()=>nav.classList.toggle("stuc
 const progress=document.querySelector(".scroll-progress"),showProgress=()=>{const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?scrollY/max*100:0)+"%"};
 addEventListener("scroll",showProgress,{passive:true});addEventListener("resize",showProgress);showProgress();
 addEventListener("scroll",stick,{passive:true});stick();
+document.querySelectorAll(".copy-btn").forEach(btn=>btn.addEventListener("click",async()=>{
+  const text=btn.dataset.copy;
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+  const label=btn.textContent;btn.textContent="Tersalin ✓";btn.classList.add("copied");
+  setTimeout(()=>{btn.textContent=label;btn.classList.remove("copied")},1600);
+}));
 if("IntersectionObserver" in window){
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
   document.querySelectorAll("main>section,.stats").forEach(el=>{el.classList.add("reveal");io.observe(el)});
