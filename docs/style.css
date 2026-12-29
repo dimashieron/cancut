@@ -12,3 +12,10 @@ article{background:var(--card);border:1px solid var(--line);border-radius:16px;p
 article h3{margin-top:0}.features li{margin:.5em 0}code{background:#0006;padding:2px 6px;border-radius:6px;word-break:break-all}
 a{color:var(--accent)}footer{color:var(--muted);border-top:1px solid var(--line);font-size:.95rem}
 @media (prefers-color-scheme:light){:root{--bg:#f6f9fc;--card:#fff;--text:#122033;--muted:#4b5b70;--line:#d7e1ee}code{background:#e8eef6}}
+.topbar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--line);z-index:10}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text);text-decoration:none}
+.brand img{border-radius:8px}.navlinks{display:flex;gap:16px;flex-wrap:wrap}.navlinks a{color:var(--muted);text-decoration:none}
+.navlinks a:hover{color:var(--accent)}.muted{color:var(--muted)}.version{color:var(--accent);font-weight:600}
+.button.big{display:block;text-align:center;padding:14px 18px;margin:14px 0;font-size:1.05rem}
+.downloads article{display:flex;flex-direction:column}.downloads .small{margin-top:auto}
+.small{font-size:.85rem;color:var(--muted)}

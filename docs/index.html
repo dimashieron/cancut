@@ -3,27 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CanCut — Editor video gratis dan open source</title>
-<meta name="description" content="CanCut adalah editor video gratis dan open source berbahasa Indonesia untuk Windows dan Android, dengan port Linux kontribusi komunitas. Ekspor tanpa watermark, tanpa wajib punya akun.">
+<title>Unduh CanCut — Windows, Android, Linux</title>
+<meta name="description" content="Unduh CanCut, editor video gratis dan open source berbahasa Indonesia untuk Windows, Android, dan Linux. Ekspor tanpa watermark, tanpa wajib punya akun.">
 <link rel="icon" href="https://raw.githubusercontent.com/thumanggors/cancut/main/assets/logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<nav class="topbar">
+  <a class="brand" href="#"><img src="https://raw.githubusercontent.com/thumanggors/cancut/main/assets/logo.png" alt="" width="32" height="32"> CanCut</a>
+  <span class="navlinks">
+    <a href="#unduh">Unduh</a>
+    <a href="#fitur">Fitur</a>
+    <a href="#source">Source code</a>
+    <a href="https://github.com/thumanggors/cancut">GitHub resmi</a>
+  </span>
+</nav>
+
 <header class="hero">
   <img class="logo" src="https://raw.githubusercontent.com/thumanggors/cancut/main/assets/logo.png" alt="Logo CanCut" width="96" height="96">
   <h1>CanCut</h1>
   <p class="tagline">Editor video gratis dan open source, berbahasa Indonesia.<br>Ekspor tanpa watermark, tanpa wajib punya akun.</p>
-  <p class="badge">Website kontribusi komunitas dari fork — bukan website resmi sampai maintainer upstream menerimanya.</p>
+  <p class="badge">Halaman unduh kontribusi komunitas — Windows &amp; Android dari rilis resmi, Linux dari fork komunitas.</p>
   <nav class="cta">
-    <a class="button primary" href="#unduh">Unduh</a>
-    <a class="button" href="https://github.com/thumanggors/cancut">Repo resmi</a>
-    <a class="button" href="https://github.com/dimashieron/cancut">Fork + port Linux</a>
+    <a class="button primary" href="#unduh">Unduh CanCut</a>
+    <a class="button" href="#source">Lihat source code</a>
   </nav>
   <img class="shot" src="gambar/beranda-windows.png" alt="Beranda CanCut di Windows">
 </header>
 
 <main>
-<section>
+<section id="unduh">
+  <h2>Unduh CanCut 0.5.2</h2>
+  <p class="muted">Pilih platform Anda. Tombol di bawah langsung mengunduh file dari GitHub Releases.</p>
+  <div class="grid downloads">
+    <article>
+      <h3>Windows</h3>
+      <p class="version">v0.5.2 · installer <code>.exe</code> · ±92 MB</p>
+      <p>Rilis resmi upstream. Installer belum memakai sertifikat penerbit, jadi SmartScreen bisa menampilkan peringatan — pilih <strong>More info → Run anyway</strong> bila Anda percaya sumbernya.</p>
+      <a class="button primary big" href="https://github.com/thumanggors/cancut/releases/download/v0.5.2/CanCut-Setup-0.5.2.exe">Unduh untuk Windows</a>
+      <p class="small"><a href="https://github.com/thumanggors/cancut/releases/tag/v0.5.2">Catatan rilis resmi</a><br>
+      SHA-256: <code>c452407234c5ca8ca27d401189b8bfbf1b12a9e24ad00518483455033372c9ff</code></p>
+    </article>
+    <article>
+      <h3>Android</h3>
+      <p class="version">v0.5.2 · <code>.apk</code> arm64 · Android 10+ · ±104 MB</p>
+      <p>Rilis resmi upstream. Android akan meminta izin memasang aplikasi dari luar Play Store.</p>
+      <a class="button primary big" href="https://github.com/thumanggors/cancut/releases/download/v0.5.2/CanCut-0.5.2.apk">Unduh untuk Android</a>
+      <p class="small"><a href="https://github.com/thumanggors/cancut/releases/tag/v0.5.2">Catatan rilis resmi</a><br>
+      SHA-256: <code>52f45506155746274b681070104fc1429c8954322eb4949fef1793b4a6251470</code></p>
+    </article>
+    <article>
+      <h3>Linux</h3>
+      <p class="version">0.5.2-1 · paket <code>.deb</code> amd64 · ±17 MB</p>
+      <p>Port kontribusi komunitas untuk Debian/Ubuntu/Zorin. Belum rilis resmi upstream. Paket <code>.deb</code> sedang disiapkan sebagai rilis fork; sementara ini source dan catatan build tersedia di fork.</p>
+      <a class="button primary big" href="https://github.com/dimashieron/cancut/releases">Unduh Linux dari rilis fork</a>
+      <a class="button" href="LINUX.md">Cara pasang &amp; catatan Linux</a>
+      <p class="small">Setelah file <code>.deb</code> terunduh, pasang dengan:<br>
+      <code>sudo apt install ./cancut_0.5.2-1_amd64.deb</code><br>
+      lalu buka CanCut dari menu aplikasi. FFmpeg sistem dipakai sebagai program terpisah.<br>
+      SHA-256 paket 0.5.2-1: <code>a472db5ed07f239a2af299e5190ba4981611661e38a73f252bd5a54fb364b642</code></p>
+    </article>
+  </div>
+</section>
+
+<section id="source">
+  <h2>Source code</h2>
+  <div class="grid">
+    <article>
+      <h3>Source resmi dia</h3>
+      <p>Repo upstream CanCut oleh thumanggors / Vexana Digital. Di sinilah Windows dan Android dikembangkan dan dirilis.</p>
+      <a class="button" href="https://github.com/thumanggors/cancut">github.com/thumanggors/cancut</a>
+    </article>
+    <article>
+      <h3>Source kita (fork + Linux)</h3>
+      <p>Fork komunitas dengan port Linux dan website ini, di branch <code>port-linux</code>. Disiapkan untuk ditinjau maintainer upstream lewat pull request.</p>
+      <a class="button" href="https://github.com/dimashieron/cancut/tree/port-linux">github.com/dimashieron/cancut</a>
+    </article>
+  </div>
+  <p class="muted">Kode CanCut berlisensi MIT © 2026 Vexana Digital. Komponen lain memakai lisensinya masing-masing, termasuk FFmpeg (GPL); lihat <a href="https://github.com/thumanggors/cancut/blob/main/LISENSI.md">LISENSI.md</a>.</p>
+</section>
+
+<section id="fitur">
   <h2>Kenapa CanCut</h2>
   <div class="grid">
     <article><h3>File tetap di perangkat</h3><p>Subtitle otomatis, hapus latar, dan bingkai otomatis diproses di komputer atau HP Anda sendiri.</p></article>
@@ -31,10 +91,6 @@
     <article><h3>AI pilihan Anda</h3><p>Agent AI bisa memakai Claude, OpenAI, Gemini, OpenRouter, atau server lokal. Anda menentukan data apa yang boleh dikirim.</p></article>
     <article><h3>Kode terbuka</h3><p>Ditulis dengan Rust, satu basis kode untuk Windows dan Android. Port Linux di fork ini menambah target desktop Linux.</p></article>
   </div>
-</section>
-
-<section>
-  <h2>Isinya</h2>
   <img class="shot" src="gambar/pustaka.png" alt="Panel efek, transisi, filter, dan gaya subtitle CanCut">
   <ul class="features">
     <li><strong>Pustaka:</strong> 120 efek, 118 filter, 106 transisi, 52 gaya caption.</li>
@@ -43,31 +99,6 @@
     <li><strong>Gambar:</strong> hapus latar, retouch wajah, lacak objek, kurva kecepatan, keyframe.</li>
     <li><strong>Ekspor:</strong> 480p sampai 8K, MP4 atau MOV, H.264 atau HEVC.</li>
   </ul>
-</section>
-
-<section id="unduh">
-  <h2>Unduh</h2>
-  <div class="grid downloads">
-    <article>
-      <h3>Windows</h3>
-      <p>Rilis resmi upstream. Unduh file <code>.exe</code> dari halaman rilis.</p>
-      <p>Installer belum memakai sertifikat penerbit, jadi SmartScreen bisa menampilkan peringatan.</p>
-      <a class="button primary" href="https://github.com/thumanggors/cancut/releases/latest">Unduh Windows</a>
-    </article>
-    <article>
-      <h3>Android</h3>
-      <p>Rilis resmi upstream untuk Android 10 ke atas, arm64. Unduh file <code>.apk</code> dari halaman rilis.</p>
-      <p>Android akan meminta izin memasang aplikasi dari luar Play Store.</p>
-      <a class="button primary" href="https://github.com/thumanggors/cancut/releases/latest">Unduh Android</a>
-    </article>
-    <article>
-      <h3>Linux</h3>
-      <p>Port kontribusi komunitas di fork ini, paket <code>.deb</code> amd64 untuk Debian/Ubuntu/Zorin. Belum rilis resmi upstream.</p>
-      <p>Pasang dengan <code>sudo apt install ./cancut_0.5.2-1_amd64.deb</code>, lalu buka CanCut dari menu aplikasi. FFmpeg sistem dipakai sebagai program terpisah.</p>
-      <a class="button primary" href="https://github.com/dimashieron/cancut/releases">Lihat rilis fork</a>
-      <a class="button" href="LINUX.md">Catatan Linux</a>
-    </article>
-  </div>
 </section>
 
 <section>
@@ -83,12 +114,11 @@
 <section>
   <h2>Ikut membantu</h2>
   <p>Laporan bug, ide, dan pull request diterima di repo resmi. Port Linux dan website ini disiapkan sebagai kontribusi komunitas lewat fork, untuk ditinjau maintainer upstream.</p>
-  <p><a href="https://github.com/thumanggors/cancut">github.com/thumanggors/cancut</a> · <a href="https://github.com/dimashieron/cancut">github.com/dimashieron/cancut</a></p>
 </section>
 </main>
 
 <footer>
-  <p>CanCut © 2026 Vexana Digital, lisensi MIT. Komponen lain memakai lisensinya masing-masing, termasuk FFmpeg (GPL); lihat <a href="https://github.com/thumanggors/cancut/blob/main/LISENSI.md">LISENSI.md</a>.</p>
+  <p>CanCut © 2026 Vexana Digital, lisensi MIT. Website ini kontribusi komunitas dari fork dimashieron, bukan website resmi sampai maintainer upstream menerimanya.</p>
   <p>CanCut adalah proyek independen dan tidak terkait dengan CapCut atau ByteDance.</p>
 </footer>
 </body>
